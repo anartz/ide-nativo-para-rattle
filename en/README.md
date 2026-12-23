@@ -1,0 +1,137 @@
+# Rattle IDE
+
+*English edition. The Spanish original is at the [root of the repository](../README.md).*
+
+A development environment for [Rattle](https://github.com/anthropics/rattle), the verified Rust-like language, and for AnTT, the language in which its contracts and proofs are written. It follows the Aoratos style: green cards over a dark background.
+
+![Rattle IDE with a .rt file open and the contracts panel](docs/screenshot.png)
+
+## What it does
+
+- **Editor** with highlighting for Rattle (`.rt`) and AnTT (`.antt`). Contracts (`requires`, `ensures`, `ghost`…) stand out, and what sits between their braces is colored as AnTT.
+- **Symbols**: type `\equiv` and you get `≡`; `\to` gives `→`, `\lam` gives `λ`. There is also a symbol bar.
+- **Contracts panel**: one tile per function, by what it promises: total, with contract, with `unsafe`, or no contract. As you move the cursor it shows the clauses of the function and what each one means.
+- **Help**: hover explanations, a condensed guide to Rattle, code snippets, an outline of the file, and warnings about unclosed braces or strings.
+- **Examples** taken from Rattle's repository, ready to open.
+- **Claude**: a tab for asking about the open file, with the official guide as context.
+
+Installed as a desktop app, it also:
+
+- Opens and saves **folders on your disk**.
+- **Builds** with Bazel, shows the output, and takes each error to its line. On Windows it runs the commands inside WSL.
+- Brings a **terminal**.
+- Connects to **`antt lsp`**, AnTT's language server: live errors, hover types, go to definition, and formatting.
+
+## Using it
+
+### In the browser
+
+It is a static page, with no build step. From the `en/` folder of the repository:
+
+```sh
+python3 -m http.server 8000
+```
+
+and open <http://localhost:8000>. In this mode you edit the examples and the files you pick, and changes are saved in the browser.
+
+It needs a connection: the editor (Monaco), the terminal (xterm.js) and the fonts load from jsDelivr and Google Fonts.
+
+### As a desktop app
+
+It is meant to be published as a Claude artifact and installed from the Claude desktop app with "Install as app". The artifact declares these capabilities:
+
+| Capability | What for |
+|---|---|
+| `desktop` (`full-access` permission) | Files, processes, terminal, its own icon and window |
+| `sample` | The Claude tab |
+| `downloads` | Downloading a file in browser mode |
+| `ui` (`claims: "all"`) | Letting the app take the whole window |
+
+Outside that window, the page works in browser mode.
+
+## Building Rattle
+
+The IDE does not include the compiler. Rattle only builds on x86-64 Linux (on Windows, inside WSL 2), and building it from source takes 4 to 6 hours on 12 cores with 32 GiB of memory. The "Build and tools" view checks what is missing and gives the commands.
+
+## How it is made
+
+Unbundled JavaScript modules, loaded from `index.html`.
+
+| File | Holds |
+|---|---|
+| `js/main.js` | Startup, editor, tabs, saving, shortcuts and layout |
+| `js/analyze.js` | Reading a `.rt` file: functions, clauses, types and syntax slips |
+| `js/lang-rattle.js`, `js/lang-antt.js` | Highlighting, symbols, hover help and snippets |
+| `js/contracts.js` | Contracts panel and outline |
+| `js/explorer.js` | File tree, folder picker and file search |
+| `js/desktop.js`, `js/store.js` | Bridge to the desktop app, Windows and WSL paths, workspaces |
+| `js/build.js`, `js/tools.js` | Crate detection, Bazel commands and error parsing |
+| `js/lsp.js`, `js/terminal.js` | Client for `antt lsp`, and the terminal |
+| `js/guide.js`, `js/claude.js` | The guide and the Claude tab |
+| `css/app.css`, `js/theme.js` | Aoratos style and the editor theme |
+| `examples/` | The examples, with their notice of origin and license |
+| `tools/make_examples.py` | Regenerates the examples from a checkout of Rattle |
+
+## Two editions
+
+The Spanish files at the root of the repository are the source. This `en/` folder is generated from them, from the root of the repository:
+
+```sh
+python3 tools/build_en.py           # writes en/
+python3 tools/build_en.py --check   # fails if en/ is out of date
+```
+
+`tools/en_edition/strings.json` holds the English text of every interface string, and `tools/en_edition/pairs.py` the comments and special cases. The build fails if a translation is missing, unused, or no longer matches its source, so the two editions cannot drift apart silently. This README and `examples/NOTICE.md` are translated by hand.
+
+## Tests
+
+The editor libraries are installed once, in the root `tests/` folder:
+
+```sh
+cd tests
+npm install
+npx playwright install chromium
+cd ../en/tests
+npm test
+```
+
+| Test | Checks |
+|---|---|
+| `test_paths.mjs` | Windows and WSL paths, commands and error parsing |
+| `test_browser.mjs` | Browser mode in a real Chromium |
+| `test_layout.mjs` | Panels, separators and narrow windows |
+| `test_csp.mjs` | The page under a strict content policy and in a sandboxed frame |
+| `test_desktop.mjs` | Desktop-app mode against a simulation of `desktop` with real files and processes |
+| `test_analyze.mjs` | The analyzer over every `.rt` file in a checkout of Rattle |
+
+The language-server part of `test_desktop.mjs` needs the `antt` program and a checkout of Rattle's repository:
+
+```sh
+ANTT_BIN=…/antt/target/release/antt RATTLE_REPO=…/rattle node test_desktop.mjs
+```
+
+Building is tested with a fake Bazel (`tests/fixtures/fakebin/bazel`) that imitates the shape of the compiler's output.
+
+## Status and limits
+
+- Desktop-app mode is tested against a simulation, not on a real Windows install.
+- The contracts panel reads the text of the file. It proves nothing: the build checks the proofs.
+- `.rt` files have no language server, because Rattle does not ship one.
+- `antt lsp` only checks projects that have an `antt-project.json`. In a Rattle crate, specs and proofs are checked at build time.
+- In the browser, `.rt` and `.antt` files download with `.txt` appended.
+
+## License
+
+[MIT](../LICENSE) © 2026 [anartz](https://github.com/anartz).
+
+You may use it, modify it, share it and sell it, also inside other products, as long as you keep the copyright notice and the license text.
+
+The examples in `examples/` are not covered by that license: they remain under the Apache License 2.0 of their original author.
+
+## Credits
+
+- Author of Rattle IDE: [anartz](https://github.com/anartz).
+- Rattle and AnTT are Anthropic's. Rattle is a research preview, unaudited and unmaintained. This project is not an Anthropic product.
+- The examples and the guide come from its repository, under the Apache License 2.0: see [`examples/NOTICE.md`](examples/NOTICE.md).
+- The editor is [Monaco](https://github.com/microsoft/monaco-editor) and the terminal is [xterm.js](https://github.com/xtermjs/xterm.js).
+- The fonts are Newsreader, Hanken Grotesk, JetBrains Mono and Noto Sans Math.

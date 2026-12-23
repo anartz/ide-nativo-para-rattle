@@ -1,5 +1,7 @@
 # Rattle IDE
 
+*Edición original en castellano. Hay una copia completa en inglés en [`en/`](en/README.md) · English edition in [`en/`](en/README.md).*
+
 Un entorno de desarrollo para [Rattle](https://github.com/anthropics/rattle), el lenguaje verificado parecido a Rust, y para AnTT, el lenguaje en que se escriben sus contratos y pruebas. La interfaz está en español y sigue el estilo de Aoratos: tarjetas verdes sobre fondo oscuro.
 
 ![Rattle IDE con un archivo .rt abierto y el panel de contratos](docs/captura.png)
@@ -69,6 +71,20 @@ Módulos de JavaScript sin empaquetar, cargados desde `index.html`.
 | `css/app.css`, `js/theme.js` | Estilo Aoratos y tema del editor |
 | `examples/` | Los ejemplos, con su aviso de origen y licencia |
 | `tools/make_examples.py` | Regenera los ejemplos desde una copia de Rattle |
+| `tools/build_en.py`, `tools/en_edition/` | Generan la edición inglesa de `en/` |
+
+## Dos ediciones
+
+Los archivos en castellano de la raíz son el original. La carpeta `en/` es una copia completa en inglés (app, comentarios, pruebas y documentación) que se genera a partir de ellos:
+
+```sh
+python3 tools/build_en.py           # escribe en/
+python3 tools/build_en.py --check   # falla si en/ no está al día
+```
+
+`tools/en_edition/strings.json` tiene el texto inglés de cada cadena de la interfaz, y `tools/en_edition/pairs.py` los comentarios y los casos especiales. La generación falla si falta una traducción, si sobra o si ya no coincide con su original, así que las dos ediciones no pueden separarse sin que se note. `en/README.md` y `en/examples/NOTICE.md` están traducidos a mano.
+
+Al cambiar un texto en castellano hay que añadir su traducción a esas tablas y volver a generar.
 
 ## Pruebas
 
@@ -93,6 +109,8 @@ La parte del servidor de lenguaje de `test_desktop.mjs` necesita el programa `an
 ```sh
 ANTT_BIN=…/antt/target/release/antt RATTLE_REPO=…/rattle node test_desktop.mjs
 ```
+
+`npm test` comprueba además que `en/` está al día. La edición inglesa tiene las mismas pruebas en `en/tests`.
 
 La compilación se prueba con un Bazel de mentira (`tests/fixtures/fakebin/bazel`) que imita la forma de la salida del compilador.
 

@@ -1,0 +1,19 @@
+{
+  "name": "rattle-ide-tests",
+  "private": true,
+  "author": "anartz",
+  "license": "MIT",
+  "type": "module",
+  "description": "Tests for Rattle IDE. The dependencies are the libraries the page loads from jsDelivr, served locally here.",
+  "scripts": {
+    "test": "node test_paths.mjs && node test_browser.mjs && node test_layout.mjs && node test_csp.mjs && node test_desktop.mjs"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.10.0",
+    "@xterm/xterm": "5.5.0",
+    "monaco-editor": "0.52.2"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

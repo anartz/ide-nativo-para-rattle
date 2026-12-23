@@ -1,0 +1,15 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn double(x: u8) -> u8
+    requires { x < 128 }
+    ensures { result ≡ x + x }
+{
+    x + x
+}
+
+#[unconfined]
+#[partial]
+fn main() {
+    println!("{}", double(21));
+}

@@ -7,7 +7,8 @@ import { createRequire } from 'node:module';
 export const TESTS = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.dirname(TESTS);
 export const OUT = path.join(TESTS, 'out');
-export const VENDOR = path.join(TESTS, 'node_modules');
+// Las bibliotecas del editor se instalan una sola vez, en tests/ de la raíz; la edición en/ las toma de ahí.
+export const VENDOR = [path.join(TESTS, 'node_modules'), path.join(ROOT, '..', 'tests', 'node_modules')].find((dir) => fs.existsSync(dir)) || path.join(TESTS, 'node_modules');
 export const FIXTURES = path.join(TESTS, 'fixtures');
 fs.mkdirSync(OUT, { recursive: true });
 

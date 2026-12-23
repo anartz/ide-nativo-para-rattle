@@ -1,3 +1,5 @@
 node_modules/
 tests/out/
+en/tests/out/
 .DS_Store
+__pycache__/

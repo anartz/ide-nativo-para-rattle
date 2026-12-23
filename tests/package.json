@@ -6,7 +6,7 @@
   "type": "module",
   "description": "Pruebas de Rattle IDE. Las dependencias son las bibliotecas que la página carga de jsDelivr, servidas aquí en local.",
   "scripts": {
-    "test": "node test_paths.mjs && node test_browser.mjs && node test_layout.mjs && node test_csp.mjs && node test_desktop.mjs"
+    "test": "python3 ../tools/build_en.py --check && node test_paths.mjs && node test_browser.mjs && node test_layout.mjs && node test_csp.mjs && node test_desktop.mjs"
   },
   "dependencies": {
     "@xterm/addon-fit": "0.10.0",

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rattle IDE</title>
+<meta name="claude:search" content="A development environment for Rattle, the verified Rust-like language, and for AnTT, the language of its contracts and proofs. You edit .rt and .antt files with highlighting, see what each function promises in a contracts panel, and as a desktop app it opens folders, builds with Bazel and has a terminal. Dark green interface with rounded cards, in the style of a code editor.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="anartz">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Noto+Sans+Math&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="brand">
+    <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Rattle IDE</span>
+    <span class="brand-ws" id="workspace-pill" title="Workspace"></span>
+  </div>
+  <div class="top-actions" id="top-actions">
+    <button class="btn ghost" id="btn-open-folder" type="button"></button>
+    <button class="btn ghost" id="btn-open-file" type="button"></button>
+    <button class="btn ghost" id="btn-save" type="button"></button>
+    <span class="top-sep" aria-hidden="true"></span>
+    <button class="btn green" id="btn-check" type="button"></button>
+    <button class="btn cream" id="btn-install" type="button" hidden></button>
+    <claude-share></claude-share>
+  </div>
+</header>
+
+<main class="shell" id="shell">
+  <nav class="rail" id="rail" aria-label="Panels"></nav>
+
+  <aside class="card side" id="side">
+    <section class="side-view" id="view-explorer"></section>
+    <section class="side-view" id="view-guide" hidden></section>
+    <section class="side-view" id="view-tools" hidden></section>
+    <section class="side-view" id="view-settings" hidden></section>
+  </aside>
+  <div class="gutter gutter-v" id="gutter-side" role="separator" aria-orientation="vertical" tabindex="-1"></div>
+
+  <section class="center" id="center">
+    <div class="card editor-card" id="editor-card">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Open files"></div>
+      <div class="symbols" id="symbols" aria-label="AnTT symbols"></div>
+      <div class="editor-host" id="editor-host">
+        <div class="editor-loading" id="editor-loading">Loading the editor…</div>
+      </div>
+      <div class="empty-state" id="empty-state" hidden></div>
+    </div>
+    <div class="gutter gutter-h" id="gutter-bottom" role="separator" aria-orientation="horizontal" tabindex="-1"></div>
+    <div class="card bottom" id="bottom">
+      <div class="bottom-head">
+        <div class="seg" id="bottom-tabs" role="tablist" aria-label="Bottom panel"></div>
+        <div class="bottom-tools" id="bottom-tools"></div>
+      </div>
+      <div class="bottom-body" id="pane-problems"></div>
+      <div class="bottom-body" id="pane-output" hidden></div>
+      <div class="bottom-body" id="pane-terminal" hidden></div>
+    </div>
+  </section>
+
+  <div class="gutter gutter-v" id="gutter-right" role="separator" aria-orientation="vertical" tabindex="-1"></div>
+  <aside class="right" id="right">
+    <div class="seg right-tabs" id="right-tabs" role="tablist" aria-label="Right panel"></div>
+    <section class="right-view" id="view-contracts"></section>
+    <section class="right-view" id="view-outline" hidden></section>
+    <section class="right-view" id="view-claude" hidden></section>
+  </aside>
+</main>
+
+<footer class="status" id="status">
+  <span class="status-item" id="st-mode"></span>
+  <span class="status-item" id="st-problems"></span>
+  <span class="status-credit" id="st-credit" title="Made with &lt;3 by one more mortalis who lit their bonfire">
+    <span class="credit-phrase" lang="en">Made with <span class="heart">&lt;3</span> by one more mortalis who lit their bonfire</span>
+    <span class="credit-who">· <a href="https://github.com/anartz" target="_blank" rel="noopener">anartz</a> · <a href="https://github.com/anartz/ide-nativo-para-rattle/blob/main/LICENSE" target="_blank" rel="noopener" title="MIT License">MIT</a></span>
+  </span>
+  <span class="status-item" id="st-lsp" hidden></span>
+  <span class="status-item" id="st-pos"></span>
+  <span class="status-item" id="st-lang"></span>
+</footer>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="modal-root" id="modal-root"></div>
+<input type="file" id="file-input" multiple hidden>
+
+<!-- xterm goes before Monaco's loader: the loader defines `define.amd`, and UMD builds would then stop creating their globals. -->
+<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
