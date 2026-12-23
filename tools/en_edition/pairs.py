@@ -493,6 +493,8 @@ def extend(path, entries):
 
 extend('index.html', [
     ('<html lang="es">', '<html lang="en">'),
+    # The artifact and the installed app take their name from <title>: the English edition gets its own.
+    ('<title>Rattle IDE</title>', '<title>Rattle IDE (English)</title>'),
     ('content="Entorno de desarrollo para Rattle, el lenguaje verificado parecido a Rust, y para AnTT, el lenguaje de sus contratos y pruebas. Se editan archivos .rt y .antt con resaltado, se ve qué promete cada función en un panel de contratos, y como app de escritorio abre carpetas, compila con Bazel y tiene terminal. Interfaz oscura en verdes con tarjetas redondeadas, al estilo de un editor de código."',
      'content="A development environment for Rattle, the verified Rust-like language, and for AnTT, the language of its contracts and proofs. You edit .rt and .antt files with highlighting, see what each function promises in a contracts panel, and as a desktop app it opens folders, builds with Bazel and has a terminal. Dark green interface with rounded cards, in the style of a code editor."'),
     ('title="Espacio de trabajo"', 'title="Workspace"'),
