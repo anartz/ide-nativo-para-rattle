@@ -257,7 +257,8 @@ function renderSettings() {
     form.append(h('button', { class: 'btn small ghost', type: 'button', id: 'btn-permissions', style: 'align-self:flex-start', onclick: () => env.desktop.permissions.manage().catch(() => {}) }, icon('gear', 14), 'Permisos de la app'));
   }
   form.append(h('div', { class: 'note', style: 'margin:6px 0 0' },
-    h('strong', { text: 'Rattle IDE ' }), 'no es un producto de Anthropic. Los ejemplos y la guía vienen del repositorio de Rattle (Apache 2.0, © 2026 Anthropic PBC). Rattle es una vista previa de investigación, sin auditar y sin mantenimiento.'));
+    h('strong', { text: 'Rattle IDE ' }), 'es de ', h('a', { href: 'https://github.com/anartz', target: '_blank', rel: 'noopener', text: 'anartz' }), ', bajo licencia ',
+    h('a', { href: 'https://github.com/anartz/ide-nativo-para-rattle/blob/main/LICENSE', target: '_blank', rel: 'noopener', text: 'MIT' }), '. No es un producto de Anthropic. Los ejemplos y la guía vienen del repositorio de Rattle (Apache 2.0, © 2026 Anthropic PBC). Rattle es una vista previa de investigación, sin auditar y sin mantenimiento.'));
 }
 
 export function initTools() {

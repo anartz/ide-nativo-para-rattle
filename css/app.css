@@ -449,7 +449,13 @@ claude-share { --claude-color: #f1f5f0; --claude-background: rgba(255, 255, 255,
 /* ---------- Estado ---------- */
 .status { display: flex; align-items: center; gap: 14px; padding: 0 8px; color: var(--muted); font-size: 12px; min-width: 0; }
 .status-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.status-grow { flex: 1; }
+/* El crédito: si falta sitio se acorta la frase, nunca el nombre ni la licencia. */
+.status-credit { flex: 1; min-width: 0; display: flex; justify-content: center; gap: 5px; white-space: nowrap; color: var(--faint); }
+.credit-phrase { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.credit-who { flex: none; }
+.status-credit a { color: var(--muted); text-decoration: none; }
+.status-credit a:hover { color: var(--mint); text-decoration: underline; }
+.status-credit .heart { color: var(--coral-text); font-weight: 700; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); flex: none; }
 .dot.warn { background: var(--amber); }
 .dot.bad { background: var(--coral); }
