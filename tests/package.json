@@ -1,6 +1,8 @@
 {
   "name": "rattle-ide-tests",
   "private": true,
+  "author": "anartz",
+  "license": "MIT",
   "type": "module",
   "description": "Pruebas de Rattle IDE. Las dependencias son las bibliotecas que la página carga de jsDelivr, servidas aquí en local.",
   "scripts": {

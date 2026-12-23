@@ -104,8 +104,17 @@ La compilación se prueba con un Bazel de mentira (`tests/fixtures/fakebin/bazel
 - `antt lsp` solo comprueba proyectos con `antt-project.json`. En un crate de Rattle, las specs y las pruebas se comprueban al compilar.
 - En el navegador, los `.rt` y `.antt` se descargan con `.txt` añadido.
 
+## Licencia
+
+[MIT](LICENSE) © 2026 [anartz](https://github.com/anartz).
+
+Puedes usarlo, modificarlo, compartirlo y venderlo, también dentro de otros productos, siempre que conserves el aviso de autoría y el texto de la licencia.
+
+Los ejemplos de `examples/` no son parte de esa licencia: siguen bajo la Apache License 2.0 de su autor original.
+
 ## Créditos
 
+- Autor de Rattle IDE: [anartz](https://github.com/anartz).
 - Rattle y AnTT son de Anthropic. Rattle es una vista previa de investigación, sin auditar y sin mantenimiento. Este proyecto no es un producto de Anthropic.
 - Los ejemplos y la guía vienen de su repositorio, bajo la Apache License 2.0: ver [`examples/NOTICE.md`](examples/NOTICE.md).
 - El editor es [Monaco](https://github.com/microsoft/monaco-editor) y la terminal es [xterm.js](https://github.com/xtermjs/xterm.js).
