@@ -1,0 +1,19 @@
+#!/bin/bash
+# Bazel de mentira para probar el IDE: imita la forma de la salida del compilador de Rattle.
+echo "INFO: Analyzed target $2 (fake)."
+sleep 0.4
+if grep -q 'FALLA' demo/src/main.rt 2>/dev/null; then
+  echo "error: this operator needs a proof that it does not overflow" >&2
+  echo "  --> demo/src/main.rt:8:5" >&2
+  echo "   |" >&2
+  echo " 8 |     x + x" >&2
+  echo "   |     ^^^^^" >&2
+  echo "" >&2
+  echo "warning: unused value ≡ here" >&2
+  echo "  --> src/main.rt:14:5" >&2
+  echo "ERROR: Build did NOT complete successfully" >&2
+  exit 1
+fi
+echo "INFO: Build completed successfully, 3 total actions"
+[ "$1" = run ] && echo "42"
+exit 0
