@@ -24,6 +24,7 @@ Instalado como app de escritorio, además:
 - Abre y guarda **carpetas del disco**.
 - **Compila** con Bazel, muestra la salida y lleva cada error a su línea. En Windows lanza las órdenes dentro de WSL.
 - Trae una **terminal**.
+- **Depura por funciones** con `gdb`: marcas una función en el margen (o con `F9`), y el programa se detiene al entrar en ella. Enseña quién la llamó, los registros, el código máquina y la salida del programa, y sabe seguir hasta que la función vuelve. No hay paso por líneas ni variables, porque Rattle no las guarda en el ejecutable.
 - Conecta con **`antt lsp`**, el servidor de lenguaje de AnTT: errores en vivo, tipos al pasar el cursor, ir a la definición y formato.
 
 ## Usarlo
@@ -74,6 +75,7 @@ Módulos de JavaScript sin empaquetar, cargados desde `index.html`.
 | `js/desktop.js`, `js/store.js` | Puente con la app de escritorio, rutas de Windows y WSL, espacios de trabajo |
 | `js/build.js`, `js/tools.js` | Detección del crate, órdenes de Bazel y lectura de errores |
 | `js/lsp.js`, `js/terminal.js` | Cliente de `antt lsp` y terminal |
+| `js/gdbmi.js`, `js/debug.js` | Conversación con `gdb`, emparejado de funciones con símbolos y pestaña del depurador |
 | `js/guide.js`, `js/claude.js` | Guía en español y pestaña de Claude |
 | `css/app.css`, `js/theme.js` | Estilo Aoratos y tema del editor |
 | `examples/` | Los ejemplos, con su aviso de origen y licencia |
@@ -111,6 +113,7 @@ npm test
 | `test_desktop.mjs` | El modo app contra una simulación de `desktop` con archivos y procesos reales |
 | `test_analyze.mjs` | El analizador sobre todos los `.rt` de una copia de Rattle |
 | `test_format.mjs` | La sangría automática sobre esos mismos `.rt`: cuántas líneas cambiaría |
+| `test_debug.mjs` | El depurador contra un `gdb` de verdad y un programa de ensayo |
 
 La parte del servidor de lenguaje de `test_desktop.mjs` necesita el programa `antt` y una copia del repositorio de Rattle:
 
@@ -119,6 +122,8 @@ ANTT_BIN=…/antt/target/release/antt RATTLE_REPO=…/rattle node test_desktop.m
 ```
 
 `npm test` comprueba además que `en/` está al día. La edición inglesa tiene las mismas pruebas en `en/tests`.
+
+El depurador se prueba con un programa en C compilado sin información de depuración y con los nombres de función que tendría un crate de Rattle (`demo::doble`). Necesita `gdb`, `gcc` y `objcopy`; si faltan, esa parte no corre.
 
 La compilación se prueba con un Bazel de mentira (`tests/fixtures/fakebin/bazel`) que imita la forma de la salida del compilador.
 
@@ -129,6 +134,8 @@ La compilación se prueba con un Bazel de mentira (`tests/fixtures/fakebin/bazel
 - Los archivos `.rt` no tienen servidor de lenguaje, porque Rattle no trae ninguno. Por eso el autocompletado, los colores y la sangría leen el texto y no conocen el tipo de cada expresión: tras un punto se ofrecen los campos y métodos de todo el espacio de trabajo.
 - La sangría automática coincide con el estilo del propio código de Rattle en el 99,88 % de sus 1,3 millones de líneas. El resto son continuaciones de expresiones largas, que el formateador oficial decide por anchura de línea.
 - `antt lsp` solo comprueba proyectos con `antt-project.json`. En un crate de Rattle, las specs y las pruebas se comprueban al compilar.
+- El depurador para al entrar en una función, no en una línea, y enseña registros, no variables: los ejecutables de Rattle llevan los nombres de las funciones pero ni tablas de líneas ni de pila. Una función integrada en quien la llama no se puede marcar; con `fuel = 0` en la regla del programa no se integra ninguna.
+- El depurador no está probado con un ejecutable salido del compilador de Rattle, solo con el programa de ensayo. Rattle no documenta la forma exacta de los nombres en el ejecutable, así que las funciones se emparejan por segmentos del nombre.
 - En el navegador, los `.rt` y `.antt` se descargan con `.txt` añadido.
 
 ## Licencia

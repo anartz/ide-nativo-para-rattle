@@ -185,6 +185,10 @@ export function initGuide() {
     P('The editor suggests according to where you are: after ', C('specs.'), ' it offers the definitions in your specs/ folder; inside a clause, ', C('result'), ' and the parameters; after ', C('Tipo::'), ' or a dot, its functions and fields. When you open the parenthesis of a call you see the function\'s signature and its contract: what you will have to prove.'),
     P('Each name is colored by what it is: parameters in pink, fields in blue, methods and calls in light green, and variants and constants in amber. A ', C('mut'), ' variable is underlined. This is a reading of the text, with no compiler behind it: where it is unsure, it applies no color.'),
 
+    h('h3', { text: 'Debug' }),
+    P('Rattle keeps the names of functions in the executable, but not lines or variables. The debugger works with that: mark a function with ', C('F9'), ' or with a click in the margin, press "Debug" in the bottom panel, and the program will stop on entering it. You will see who called it, the registers and the machine code, and "Until it returns" runs to its return.'),
+    P('It needs the desktop app and ', C('gdb'), '. A function that is inlined into its caller does not appear in the executable: set ', C('fuel = 0'), ' in the rule of the program to be able to mark them all.'),
+
     h('h3', { text: 'IDE shortcuts' }),
     table(['Key', 'Does'], [
       ['Ctrl+S', 'Save'],
@@ -195,6 +199,7 @@ export function initGuide() {
       ['Ctrl+Shift+Space', 'Parameters and contract of the function you are calling'],
       ['F12', 'Go to definition'],
       ['Shift+Alt+F', 'Redo the file\'s indentation'],
+      ['F9', 'Toggle a breakpoint on the function'],
       ['Ctrl+Shift+O', 'Go to a function in the file'],
       ['Ctrl+B / Ctrl+J', 'Show or hide the panels'],
       ['\\', 'AnTT symbols'],

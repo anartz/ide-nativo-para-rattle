@@ -185,6 +185,10 @@ export function initGuide() {
     P('El editor sugiere según dónde estés: tras ', C('specs.'), ' ofrece las definiciones de tu carpeta specs/; dentro de una cláusula, ', C('result'), ' y los parámetros; tras ', C('Tipo::'), ' o un punto, sus funciones y campos. Al abrir el paréntesis de una llamada verás la firma de la función y su contrato: lo que tendrás que demostrar.'),
     P('Cada nombre lleva un color según lo que es: los parámetros en rosa, los campos en azul, los métodos y las llamadas en verde claro, y las variantes y constantes en ámbar. Una variable ', C('mut'), ' va subrayada. Es una lectura del texto, sin compilador: donde duda, no colorea.'),
 
+    h('h3', { text: 'Depurar' }),
+    P('Rattle guarda en el ejecutable los nombres de las funciones, pero no las líneas ni las variables. El depurador trabaja con eso: marca una función con ', C('F9'), ' o con un clic en el margen, pulsa «Depurar» en el panel inferior y el programa se detendrá al entrar en ella. Verás quién la llamó, los registros y el código máquina, y con «Hasta que vuelva» sigues hasta su vuelta.'),
+    P('Necesita la app de escritorio y ', C('gdb'), '. Una función que se integra en quien la llama no aparece en el ejecutable: pon ', C('fuel = 0'), ' en la regla del programa para poder marcarlas todas.'),
+
     h('h3', { text: 'Atajos del IDE' }),
     table(['Tecla', 'Hace'], [
       ['Ctrl+S', 'Guardar'],
@@ -195,6 +199,7 @@ export function initGuide() {
       ['Ctrl+Mayús+Espacio', 'Parámetros y contrato de la función que llamas'],
       ['F12', 'Ir a la definición'],
       ['Mayús+Alt+F', 'Rehacer la sangría del archivo'],
+      ['F9', 'Poner o quitar una parada en la función'],
       ['Ctrl+Mayús+O', 'Ir a una función del archivo'],
       ['Ctrl+B / Ctrl+J', 'Mostrar u ocultar los paneles'],
       ['\\', 'Símbolos de AnTT'],

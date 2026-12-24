@@ -67,7 +67,7 @@ function entries() {
   return list.sort((a, b) => (current && a.path === current.path ? -1 : 0) - (current && b.path === current.path ? -1 : 0));
 }
 
-function findFunctions(name, { owner = '', method = false } = {}) {
+export function findFunctions(name, { owner = '', method = false } = {}) {
   const found = [];
   for (const entry of entries()) {
     for (const f of entry.analysis.functions) {

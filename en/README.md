@@ -24,6 +24,7 @@ Installed as a desktop app, it also:
 - Opens and saves **folders on your disk**.
 - **Builds** with Bazel, shows the output, and takes each error to its line. On Windows it runs the commands inside WSL.
 - Brings a **terminal**.
+- **Debugs by function** with `gdb`: you mark a function in the margin (or with `F9`), and the program stops on entering it. It shows who called it, the registers, the machine code and the program's output, and it can run until the function returns. There is no stepping by line and there are no variables, because Rattle does not keep them in the executable.
 - Connects to **`antt lsp`**, AnTT's language server: live errors, hover types, go to definition, and formatting.
 
 ## Using it
@@ -74,6 +75,7 @@ Unbundled JavaScript modules, loaded from `index.html`.
 | `js/desktop.js`, `js/store.js` | Bridge to the desktop app, Windows and WSL paths, workspaces |
 | `js/build.js`, `js/tools.js` | Crate detection, Bazel commands and error parsing |
 | `js/lsp.js`, `js/terminal.js` | Client for `antt lsp`, and the terminal |
+| `js/gdbmi.js`, `js/debug.js` | Talking to `gdb`, matching functions with symbols, and the debugger tab |
 | `js/guide.js`, `js/claude.js` | The guide and the Claude tab |
 | `css/app.css`, `js/theme.js` | Aoratos style and the editor theme |
 | `examples/` | The examples, with their notice of origin and license |
@@ -111,12 +113,15 @@ npm test
 | `test_desktop.mjs` | Desktop-app mode against a simulation of `desktop` with real files and processes |
 | `test_analyze.mjs` | The analyzer over every `.rt` file in a checkout of Rattle |
 | `test_format.mjs` | Automatic indentation over those same `.rt` files: how many lines it would change |
+| `test_debug.mjs` | The debugger against a real `gdb` and a stand-in program |
 
 The language-server part of `test_desktop.mjs` needs the `antt` program and a checkout of Rattle's repository:
 
 ```sh
 ANTT_BIN=…/antt/target/release/antt RATTLE_REPO=…/rattle node test_desktop.mjs
 ```
+
+The debugger is tested with a C program compiled without debug information and with the function names a Rattle crate would have (`demo::double`). It needs `gdb`, `gcc` and `objcopy`; when they are missing, that part does not run.
 
 Building is tested with a fake Bazel (`tests/fixtures/fakebin/bazel`) that imitates the shape of the compiler's output.
 
@@ -127,6 +132,8 @@ Building is tested with a fake Bazel (`tests/fixtures/fakebin/bazel`) that imita
 - `.rt` files have no language server, because Rattle does not ship one. That is why completion, colors and indentation read the text and do not know the type of each expression: after a dot, the fields and methods of the whole workspace are offered.
 - Automatic indentation agrees with the style of Rattle's own code on 99.88% of its 1.3 million lines. The rest are continuations of long expressions, which the official formatter decides by line width.
 - `antt lsp` only checks projects that have an `antt-project.json`. In a Rattle crate, specs and proofs are checked at build time.
+- The debugger stops on entering a function, not at a line, and shows registers, not variables: Rattle executables carry the names of their functions but neither line tables nor unwind tables. A function inlined into its caller cannot be marked; with `fuel = 0` in the rule of the program, none is inlined.
+- The debugger has not been tested with an executable produced by Rattle's compiler, only with the stand-in program. Rattle does not document the exact shape of the names in the executable, so functions are matched by the segments of the name.
 - In the browser, `.rt` and `.antt` files download with `.txt` appended.
 
 ## License

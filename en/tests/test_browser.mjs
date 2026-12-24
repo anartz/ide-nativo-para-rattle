@@ -283,5 +283,19 @@ const typed = await page.evaluate(() => monaco.editor.getEditors()[0].getModel()
 check('while typing, the clause indents and the body returns', JSON.stringify(typed) === JSON.stringify(['pub fn f(x: u8) -> u8', '    ensures { result ≡ x }', '{', '    x', '}']), JSON.stringify(typed));
 await page.screenshot({ path: `${OUT}/shot-assist.png` });
 
+// 27. The debugger in the browser: breakpoints can be marked, but debugging asks for the desktop app
+await page.click('.tab >> nth=0');
+await page.waitForTimeout(500);
+await page.click('#bottom-tab-debug');
+await page.waitForTimeout(300);
+await page.evaluate(() => { const editor = monaco.editor.getEditors()[0]; const model = editor.getModel(); const line = model.getLinesContent().findIndex((l) => l.includes('if x < y { y } else { x }')) + 1; editor.setPosition({ lineNumber: line, column: 6 }); editor.revealLineInCenter(line); editor.focus(); });
+await page.keyboard.press('F9');
+await page.waitForTimeout(300);
+const dbg = await page.evaluate(() => ({ text: document.querySelector('#pane-debug').textContent, glyphs: document.querySelectorAll('.bp-glyph').length, list: [...document.querySelectorAll('.dbg-bp-name strong')].map((el) => el.textContent), start: !!document.querySelector('#btn-dbg-start') }));
+check('debugger in the browser: breakpoints yes, debugging in the app', dbg.glyphs === 1 && dbg.list.join() === 'max' && !dbg.start && /desktop app/.test(dbg.text) && /not lines or variables/.test(dbg.text), JSON.stringify({ ...dbg, text: dbg.text.length }));
+await page.keyboard.press('F9');
+await page.waitForTimeout(300);
+check('F9 again removes the breakpoint', (await page.evaluate(() => document.querySelectorAll('.bp-glyph').length)) === 0);
+
 await browser.close(); server.close();
 finish(results, logs);

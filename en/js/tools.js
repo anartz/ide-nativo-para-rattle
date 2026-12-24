@@ -23,6 +23,7 @@ async function refreshCrate() {
   }
   if (token !== crateToken) return;
   app.crate = crate;
+  app.emit('crate');
   renderTools();
 }
 
@@ -63,6 +64,12 @@ function renderTools() {
       button.disabled = !runnable || !!app.run;
       row.append(button, h('div', { style: 'margin-top:5px', text: command.help }), codeLine(command.cmd, `copy-cmd-${command.id}`));
       card.append(row);
+    }
+    if (crate.rule !== 'rattle_library') {
+      const debug = h('button', { class: 'btn small ghost', type: 'button', id: 'btn-cmd-debug', onclick: () => app.showBottom('debug') });
+      setButton(debug, 'eye', 'Debug');
+      card.append(h('div', { style: 'margin-top:12px' }, debug,
+        h('div', { style: 'margin-top:5px', text: 'Stops on entering the functions you mark and shows the registers. It needs gdb.' })));
     }
     if (!hasFs()) card.append(h('div', { style: 'margin-top:12px' }, 'Commands cannot run in the browser: copy them or ',
       h('button', { class: 'btn small ghost', type: 'button', onclick: () => app.showInstallHelp() }, 'install the app')));

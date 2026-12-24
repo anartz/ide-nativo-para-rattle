@@ -15,6 +15,7 @@ import { initGuide } from './guide.js';
 import { initClaude } from './claude.js';
 import { initLsp } from './lsp.js';
 import { initComplete } from './complete.js';
+import { initDebug } from './debug.js';
 
 const MONACO = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min';
 const DOWNLOADABLE = new Set(['txt', 'json', 'md', 'csv', 'html', 'svg']);
@@ -752,6 +753,7 @@ async function start(hot) {
   app.openUri = openUri;
   app.showSide = showSide;
   app.toggleLayout = toggleLayout;
+  app.applyLayout = applyLayout;
   app.showInstallHelp = showInstallHelp;
   app.renderMarks = renderMarks;
   app.docKey = docKey;
@@ -781,6 +783,7 @@ async function start(hot) {
   setupEditor(monaco);
   initLsp();
   initComplete();
+  initDebug();
   await setStore(app.examples);
 
   self.claude?.hot?.snapshot?.(() => ({ state: snapshot() }));

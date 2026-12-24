@@ -283,5 +283,19 @@ const typed = await page.evaluate(() => monaco.editor.getEditors()[0].getModel()
 check('al escribir, la cláusula entra y el cuerpo vuelve', JSON.stringify(typed) === JSON.stringify(['pub fn f(x: u8) -> u8', '    ensures { result ≡ x }', '{', '    x', '}']), JSON.stringify(typed));
 await page.screenshot({ path: `${OUT}/shot-assist.png` });
 
+// 27. El depurador en el navegador: se marcan paradas, pero depurar pide la app de escritorio
+await page.click('.tab >> nth=0');
+await page.waitForTimeout(500);
+await page.click('#bottom-tab-debug');
+await page.waitForTimeout(300);
+await page.evaluate(() => { const editor = monaco.editor.getEditors()[0]; const model = editor.getModel(); const line = model.getLinesContent().findIndex((l) => l.includes('if x < y { y } else { x }')) + 1; editor.setPosition({ lineNumber: line, column: 6 }); editor.revealLineInCenter(line); editor.focus(); });
+await page.keyboard.press('F9');
+await page.waitForTimeout(300);
+const dbg = await page.evaluate(() => ({ text: document.querySelector('#pane-debug').textContent, glyphs: document.querySelectorAll('.bp-glyph').length, list: [...document.querySelectorAll('.dbg-bp-name strong')].map((el) => el.textContent), start: !!document.querySelector('#btn-dbg-start') }));
+check('depurador en el navegador: paradas sí, depurar en la app', dbg.glyphs === 1 && dbg.list.join() === 'max' && !dbg.start && /app de escritorio/.test(dbg.text) && /no las líneas ni las variables/.test(dbg.text), JSON.stringify({ ...dbg, text: dbg.text.length }));
+await page.keyboard.press('F9');
+await page.waitForTimeout(300);
+check('F9 otra vez quita la parada', (await page.evaluate(() => document.querySelectorAll('.bp-glyph').length)) === 0);
+
 await browser.close(); server.close();
 finish(results, logs);

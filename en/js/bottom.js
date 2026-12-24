@@ -8,6 +8,7 @@ const BOTTOM_VIEWS = [
   ['problems', 'Problems'],
   ['output', 'Output'],
   ['terminal', 'Terminal'],
+  ['debug', 'Debugger'],
 ];
 const SEVERITY_ICON = { error: 'xCircle', warning: 'alert', info: 'info' };
 const SOURCE_LABEL = { local: 'editor', build: 'build', antt: 'antt' };
@@ -66,6 +67,7 @@ function showBottom(id, reveal = true) {
   for (const button of $('#bottom-tabs').children) button.setAttribute('aria-selected', String(button.dataset.view === id));
   renderTools();
   if (id === 'terminal') openTerminal();
+  if (id === 'debug') app.debug?.show();
   persist();
 }
 
