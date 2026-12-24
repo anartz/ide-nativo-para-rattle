@@ -92,6 +92,10 @@ function renderTools() {
   show(5, 'antt', 'antt', 'Checks the proofs and provides the language server');
   scroll.append(steps);
 
+  const wizard = h('button', { class: 'btn small green', type: 'button', id: 'btn-setup', onclick: () => app.showSetup?.() });
+  setButton(wizard, 'play', 'Setup wizard', 'Checks what is missing and installs each piece with a button');
+  scroll.append(h('div', { style: 'padding:0 8px 12px' }, wizard));
+
   scroll.append(h('div', { class: 'note' },
     h('strong', { text: 'How to get the compiler. ' }),
     'It needs x86-64 Linux with AVX2, gcc, Bazelisk as bazel, and rustup. Building it from source takes 4 to 6 hours on 12 cores and needs 32 GiB of memory.',
@@ -188,7 +192,7 @@ async function runCommand(command) {
     if (store?.kind === 'disk') {
       for (const d of parseDiagnostics(text).slice(0, 200)) {
         const path = await resolveFile(d.file, store, crate, app.fileIndex).catch(() => null);
-        problems.push({ severity: d.severity, message: d.message, source: 'build', path, name: d.file ? d.file.split('/').pop() : '', line: d.line, col: d.col });
+        problems.push({ severity: d.severity, message: d.message, notes: d.notes || [], source: 'build', path, name: d.file ? d.file.split('/').pop() : '', line: d.line, col: d.col });
       }
     }
     app.problems.build = problems;

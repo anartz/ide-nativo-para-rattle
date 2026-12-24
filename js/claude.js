@@ -1,7 +1,7 @@
 // Pestaña «Claude»: preguntas sobre el archivo abierto, con la guía de Rattle como contexto.
 // Usa la cuenta de Claude de quien mira la página; cada pregunta es independiente.
 import { app } from './app.js';
-import { $, h, clear, icon, setButton } from './ui.js';
+import { $, h, clear, icon, setButton, toast } from './ui.js';
 
 const ERRORS = {
   not_granted: 'No has dado permiso para que esta página pregunte a Claude.',
@@ -134,7 +134,17 @@ function renderPanel() {
   view.append(answerEl);
 }
 
+/** Abre la pestaña de Claude y hace la pregunta. Si el asistente no está, lo dice. */
+function askFromElsewhere(text) {
+  app.toggleLayout?.('noRight', false);
+  app.showRight?.('claude');
+  if (!sample) { toast('Claude no está disponible en esta vista.', 'bad'); return; }
+  if (questionEl) questionEl.value = text;
+  ask(text);
+}
+
 export function initClaude() {
+  app.askClaude = askFromElsewhere;
   renderUnavailable('Buscando el asistente…');
   Promise.resolve(self.claude?.use?.('sample')).then((fn) => {
     sample = typeof fn === 'function' ? fn : null;

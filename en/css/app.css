@@ -506,6 +506,76 @@ claude-share { --claude-color: #f1f5f0; --claude-background: rgba(255, 255, 255,
 }
 .monaco-hover-content { font-family: var(--font-ui) !important; }
 .fn-flash { background: rgba(241, 239, 212, .14); }
+/* ---------- Setup wizard ---------- */
+.modal.setup { width: min(760px, 100%); max-height: min(820px, 100%); }
+.modal.setup .modal-body { display: flex; flex-direction: column; overflow: hidden; }
+.modal.setup .modal-body > * { flex: none; }
+.setup-row { display: flex; gap: 8px; align-items: center; }
+.setup-row .input { flex: 1; min-width: 0; }
+.setup-where { margin-bottom: 12px; }
+.modal.setup .modal-body > .setup-steps { flex: 1 1 auto; min-height: 140px; overflow: auto; padding: 0 2px 4px 0; margin-bottom: 10px; }
+.setup-steps .step { align-items: start; }
+.setup-steps .step.busy { border-color: rgba(230, 198, 132, .5); }
+.setup-steps .step.busy .sn { background: var(--amber); color: #2a2110; border: 1px solid var(--amber); }
+.setup-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.setup-command { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.setup-command code { flex: 1; min-width: 0; font: 12px var(--font-code); color: var(--cream); overflow-wrap: anywhere; }
+.setup-log { height: 112px; overflow: auto; margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: #121d17; }
+.setup-done { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 8px; border-radius: var(--r-sm); border: 1px solid rgba(169, 230, 202, .42); background: rgba(169, 230, 202, .08); font-size: 13px; }
+
+/* ---------- Explained errors ---------- */
+.problem-line { display: flex; align-items: flex-start; gap: 6px; }
+.problem-line .problem { flex: 1; min-width: 0; }
+.problem-line .why { flex: none; margin-top: 3px; height: 24px; font-size: 12px; }
+.problem-line .why.known { color: var(--mint); border-color: rgba(169, 230, 202, .42); }
+.explain { margin: 2px 6px 8px 30px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: rgba(0, 0, 0, .2); display: grid; gap: 8px; font-size: 13px; line-height: 1.5; color: #dbe5dc; }
+.explain code, .explain-row code { font: 12px var(--font-code); color: var(--cream); background: rgba(255, 255, 255, .06); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.explain-label { display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-bottom: 1px; }
+.explain-seen { color: var(--muted); }
+.explain-note { color: var(--muted); font-size: 12.5px; }
+.explain-none { color: var(--muted); }
+.explain-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.explain-source { color: var(--faint); font-size: 12px; margin-right: auto; }
+.modal.messages { width: min(820px, 100%); max-height: min(720px, 100%); }
+.modal.messages .input { width: 100%; margin-bottom: 6px; }
+.messages-list { display: grid; gap: 8px; margin-top: 8px; }
+.explain-row { padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: rgba(0, 0, 0, .18); display: grid; gap: 7px; font-size: 13px; line-height: 1.5; color: #dbe5dc; }
+
+/* ---------- New project ---------- */
+.new-project { margin: 10px 6px 0; }
+.modal.project .field { margin-bottom: 12px; }
+.modal.project .seg { align-self: flex-start; }
+.project-preview { margin: 0; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--line); background: rgba(0, 0, 0, .2); font: 12px/1.55 var(--font-code); color: #d7e2d9; min-height: 22px; }
+.project-problem { color: var(--coral-text); font-size: 12.5px; min-height: 18px; }
+.modal.project label.check { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; font-size: 13px; }
+
+/* ---------- Search in files ---------- */
+.search-form { display: grid; gap: 6px; padding: 0 12px 8px; flex: none; }
+.search-row { display: flex; gap: 5px; align-items: center; min-width: 0; }
+.search-row input {
+  flex: 1; min-width: 0; height: 30px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line);
+  background: rgba(0, 0, 0, .22); color: var(--text); font: 13px var(--font-ui, inherit);
+}
+.search-row input:focus { outline: none; border-color: rgba(169, 230, 202, .55); }
+.search-toggle { flex: none; width: 30px; padding: 0; justify-content: center; font: 600 12px var(--font-code); }
+.search-toggle[aria-pressed="true"] { background: var(--card-3); color: var(--mint); border-color: rgba(169, 230, 202, .5); }
+.search-status { font-size: 12.5px; color: var(--muted); padding: 2px 2px 0; overflow-wrap: anywhere; }
+.search-status.bad { color: var(--coral-text); }
+.search-file { display: flex; align-items: center; gap: 6px; padding: 6px 2px 2px 0; min-width: 0; }
+.search-file-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; background: none; border: 0; padding: 2px 0; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.search-file-name strong { font-weight: 600; white-space: nowrap; }
+.search-file-name .twist { display: grid; place-items: center; color: var(--faint); transition: transform .12s; }
+.search-file-name .twist.open { transform: rotate(90deg); }
+.search-dir { color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-hit {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; width: 100%; text-align: left; background: none; border: 0;
+  padding: 2px 6px 2px 14px; border-radius: 7px; color: var(--muted); font: 12px/1.6 var(--font-code); cursor: pointer;
+}
+.search-hit:hover { background: rgba(255, 255, 255, .06); color: var(--text); }
+.search-line { color: var(--faint); text-align: right; }
+.search-text { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.search-text mark { background: rgba(230, 198, 132, .32); color: var(--cream); border-radius: 3px; padding: 0 1px; }
+
 /* ---------- Debugger ---------- */
 .dbg-wrap { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; }
 .dbg-bar { flex-wrap: wrap; padding: 2px 6px 8px; }

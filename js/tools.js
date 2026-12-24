@@ -92,6 +92,10 @@ function renderTools() {
   show(5, 'antt', 'antt', 'Comprueba las pruebas y da el servidor de lenguaje');
   scroll.append(steps);
 
+  const wizard = h('button', { class: 'btn small green', type: 'button', id: 'btn-setup', onclick: () => app.showSetup?.() });
+  setButton(wizard, 'play', 'Asistente de instalación', 'Comprueba qué falta e instala cada cosa con un botón');
+  scroll.append(h('div', { style: 'padding:0 8px 12px' }, wizard));
+
   scroll.append(h('div', { class: 'note' },
     h('strong', { text: 'Cómo conseguir el compilador. ' }),
     'Hace falta Linux x86-64 con AVX2, gcc, Bazelisk como bazel y rustup. Construirlo desde el código tarda de 4 a 6 horas con 12 núcleos y pide 32 GiB de memoria.',
@@ -188,7 +192,7 @@ async function runCommand(command) {
     if (store?.kind === 'disk') {
       for (const d of parseDiagnostics(text).slice(0, 200)) {
         const path = await resolveFile(d.file, store, crate, app.fileIndex).catch(() => null);
-        problems.push({ severity: d.severity, message: d.message, source: 'build', path, name: d.file ? d.file.split('/').pop() : '', line: d.line, col: d.col });
+        problems.push({ severity: d.severity, message: d.message, notes: d.notes || [], source: 'build', path, name: d.file ? d.file.split('/').pop() : '', line: d.line, col: d.col });
       }
     }
     app.problems.build = problems;

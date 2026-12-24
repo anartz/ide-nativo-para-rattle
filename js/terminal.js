@@ -11,6 +11,14 @@ let observer = null;
 
 export const hasTerminal = () => !!term;
 
+/** Escribe texto en el indicador de la terminal, sin pulsar Intro. Devuelve si había terminal. */
+export function typeInTerminal(text) {
+  if (!pty) return false;
+  pty.write(text).catch(() => {});
+  term?.focus();
+  return true;
+}
+
 export function fitTerminal() {
   if (!term || !fit) return;
   try { fit.fit(); } catch { /* el panel está oculto */ }

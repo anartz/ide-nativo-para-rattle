@@ -16,12 +16,16 @@ A development environment for [Rattle](https://github.com/anthropics/rattle), th
 - **Automatic indentation**: as you type, clauses go one level in and the body's brace returns to its place. "Format Document" (`Shift+Alt+F`) redoes the file's indentation without splitting or joining lines.
 - **A note that is always in view**, at the top right, with the advice that saves the most mistakes: be explicit about what you want to prove.
 - **Help**: hover explanations, a condensed guide to Rattle, code snippets, an outline of the file, and warnings about unclosed braces or strings.
+- **Find and replace across all files** (`Ctrl+Shift+F`), with match case, whole word and regular expressions.
+- **"New project"**: creates a whole crate from a template, with `BUILD.bazel`, a contract, its definition in `specs/` and its proof in `proofs/`, with the default tactic already in place. There is also a template without proofs, in the Rust dialect.
+- **Explained errors**: each build error is matched against Rattle's official table of messages and shows the cause and what to write. The whole table can be browsed with a search box, and what it does not cover can be put to Claude.
 - **Examples** taken from Rattle's repository, ready to open.
 - **Claude**: a tab for asking about the open file, with the official guide as context.
 
 Installed as a desktop app, it also:
 
 - Opens and saves **folders on your disk**.
+- **Setup wizard**: checks the machine and what is missing (gcc, Bazelisk, rustup, Rattle's source), installs each piece with a button, starts `./bootstrap.sh` in the background, and sends a notification when it finishes.
 - **Builds** with Bazel, shows the output, and takes each error to its line. On Windows it runs the commands inside WSL.
 - Brings a **terminal**.
 - **Debugs by function** with `gdb`: you mark a function in the margin (or with `F9`), and the program stops on entering it. It shows who called it, the registers, the machine code and the program's output, and it can run until the function returns. There is no stepping by line and there are no variables, because Rattle does not keep them in the executable.
@@ -72,6 +76,10 @@ Unbundled JavaScript modules, loaded from `index.html`.
 | `js/complete.js` | Completion, parameter help with the contract, and go to definition |
 | `js/contracts.js` | Contracts panel and outline |
 | `js/explorer.js` | File tree, folder picker and file search |
+| `js/search.js` | Find and replace across all files |
+| `js/project.js` | "New project": the crate templates |
+| `js/explain.js`, `js/errors-table.js` | Explained errors and Rattle's table of messages |
+| `js/setup.js` | Setup wizard |
 | `js/desktop.js`, `js/store.js` | Bridge to the desktop app, Windows and WSL paths, workspaces |
 | `js/build.js`, `js/tools.js` | Crate detection, Bazel commands and error parsing |
 | `js/lsp.js`, `js/terminal.js` | Client for `antt lsp`, and the terminal |
@@ -114,6 +122,7 @@ npm test
 | `test_analyze.mjs` | The analyzer over every `.rt` file in a checkout of Rattle |
 | `test_format.mjs` | Automatic indentation over those same `.rt` files: how many lines it would change |
 | `test_debug.mjs` | The debugger against a real `gdb` and a stand-in program |
+| `test_workflow.mjs` | Find and replace, "New project", explained errors and the setup wizard |
 
 The language-server part of `test_desktop.mjs` needs the `antt` program and a checkout of Rattle's repository:
 
@@ -122,6 +131,8 @@ ANTT_BIN=…/antt/target/release/antt RATTLE_REPO=…/rattle node test_desktop.m
 ```
 
 The debugger is tested with a C program compiled without debug information and with the function names a Rattle crate would have (`demo::double`). It needs `gdb`, `gcc` and `objcopy`; when they are missing, that part does not run.
+
+The setup wizard is tested with a fake `curl` and a fake `git` (`tests/fixtures/setupbin`), in a throwaway home folder: it does not touch the network or install anything on the machine.
 
 Building is tested with a fake Bazel (`tests/fixtures/fakebin/bazel`) that imitates the shape of the compiler's output.
 
@@ -134,6 +145,9 @@ Building is tested with a fake Bazel (`tests/fixtures/fakebin/bazel`) that imita
 - `antt lsp` only checks projects that have an `antt-project.json`. In a Rattle crate, specs and proofs are checked at build time.
 - The debugger stops on entering a function, not at a line, and shows registers, not variables: Rattle executables carry the names of their functions but neither line tables nor unwind tables. A function inlined into its caller cannot be marked; with `fuel = 0` in the rule of the program, none is inlined.
 - The debugger has not been tested with an executable produced by Rattle's compiler, only with the stand-in program. Rattle does not document the exact shape of the names in the executable, so functions are matched by the segments of the name.
+- The "New project" templates follow the official examples (`rattle/tests/programs/separate/a` and `rattle/tests/outside`), but they have not been compiled here, because this machine does not have the compiler.
+- Explained errors recognize the text of the messages in the official table. The rows about unproved goals are recognized by the name of the goal, without having seen that part of the compiler's output: they may not fire. The error parser itself is tested against the 286 samples of output that Rattle ships in `rattle/tests/errors`.
+- The setup wizard has not been tested on a real 4-to-6-hour install, nor on Windows. What needs a password (`sudo apt-get install`) it does not run: it types the command into the terminal for you to launch.
 - In the browser, `.rt` and `.antt` files download with `.txt` appended.
 
 ## License

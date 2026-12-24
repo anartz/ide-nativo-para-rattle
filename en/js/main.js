@@ -16,6 +16,10 @@ import { initClaude } from './claude.js';
 import { initLsp } from './lsp.js';
 import { initComplete } from './complete.js';
 import { initDebug } from './debug.js';
+import { initSearch } from './search.js';
+import { initProject } from './project.js';
+import { initExplain } from './explain.js';
+import { initSetup } from './setup.js';
 
 const MONACO = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min';
 const DOWNLOADABLE = new Set(['txt', 'json', 'md', 'csv', 'html', 'svg']);
@@ -570,6 +574,7 @@ function dragGutter(gutter, onMove) {
 
 const SIDE_VIEWS = [
   ['explorer', 'files', 'Explorer'],
+  ['search', 'search', 'Search in files (Ctrl+Shift+F)'],
   ['guide', 'book', 'Rattle guide'],
   ['tools', 'tools', 'Build and tools'],
   ['settings', 'gear', 'Settings'],
@@ -658,6 +663,7 @@ function buildChrome() {
     if (mod && !event.altKey && key === 's') saveDoc();
     else if (mod && !event.altKey && !event.shiftKey && key === 'p') quickOpen();
     else if (mod && !event.altKey && key === 'o') (hasFs() ? openFolderFlow : openFileFlow)();
+    else if (mod && !event.altKey && event.shiftKey && key === 'f') app.showSearch?.();
     else if (mod && !event.altKey && !event.shiftKey && key === 'b') toggleLayout('noSide');
     else if (mod && !event.altKey && !event.shiftKey && key === 'j') toggleLayout('noBottom');
     else if (event.key === 'F5') app.emit('check');
@@ -784,6 +790,10 @@ async function start(hot) {
   initLsp();
   initComplete();
   initDebug();
+  initSearch();
+  initProject();
+  initExplain();
+  initSetup();
   await setStore(app.examples);
 
   self.claude?.hot?.snapshot?.(() => ({ state: snapshot() }));

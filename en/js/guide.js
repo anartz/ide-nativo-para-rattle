@@ -185,6 +185,12 @@ export function initGuide() {
     P('The editor suggests according to where you are: after ', C('specs.'), ' it offers the definitions in your specs/ folder; inside a clause, ', C('result'), ' and the parameters; after ', C('Tipo::'), ' or a dot, its functions and fields. When you open the parenthesis of a call you see the function\'s signature and its contract: what you will have to prove.'),
     P('Each name is colored by what it is: parameters in pink, fields in blue, methods and calls in light green, and variants and constants in amber. A ', C('mut'), ' variable is underlined. This is a reading of the text, with no compiler behind it: where it is unsure, it applies no color.'),
 
+    h('h3', { text: 'Starting a project' }),
+    P('In the explorer, "New project" creates a whole crate: ', C('BUILD.bazel'), ', the code with a contract, its definition in ', C('specs/'), ' and its proof in ', C('proofs/'), ', with the default tactic already in place. If you do not have the compiler yet, the "Setup wizard" in the Build view checks what is missing and installs each piece with a button.'),
+
+    h('h3', { text: 'When the build fails' }),
+    P('Each build error in the Problems panel comes with a button. It says "Explanation" when Rattle\'s table of messages covers that error: then you see the cause and what to write. Otherwise, "Help" lets you search the table with other words or ask Claude.'),
+
     h('h3', { text: 'Debug' }),
     P('Rattle keeps the names of functions in the executable, but not lines or variables. The debugger works with that: mark a function with ', C('F9'), ' or with a click in the margin, press "Debug" in the bottom panel, and the program will stop on entering it. You will see who called it, the registers and the machine code, and "Until it returns" runs to its return.'),
     P('It needs the desktop app and ', C('gdb'), '. A function that is inlined into its caller does not appear in the executable: set ', C('fuel = 0'), ' in the rule of the program to be able to mark them all.'),
@@ -193,6 +199,7 @@ export function initGuide() {
     table(['Key', 'Does'], [
       ['Ctrl+S', 'Save'],
       ['Ctrl+P', 'Go to file'],
+      ['Ctrl+Shift+F', 'Find and replace across all files'],
       ['F1', 'All editor commands'],
       ['F5', 'Check the crate'],
       ['Ctrl+Space', 'Suggestions for where you are'],

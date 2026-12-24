@@ -185,6 +185,12 @@ export function initGuide() {
     P('El editor sugiere según dónde estés: tras ', C('specs.'), ' ofrece las definiciones de tu carpeta specs/; dentro de una cláusula, ', C('result'), ' y los parámetros; tras ', C('Tipo::'), ' o un punto, sus funciones y campos. Al abrir el paréntesis de una llamada verás la firma de la función y su contrato: lo que tendrás que demostrar.'),
     P('Cada nombre lleva un color según lo que es: los parámetros en rosa, los campos en azul, los métodos y las llamadas en verde claro, y las variantes y constantes en ámbar. Una variable ', C('mut'), ' va subrayada. Es una lectura del texto, sin compilador: donde duda, no colorea.'),
 
+    h('h3', { text: 'Empezar un proyecto' }),
+    P('En el explorador, «Nuevo proyecto» crea un crate entero: ', C('BUILD.bazel'), ', el código con un contrato, su definición en ', C('specs/'), ' y su prueba en ', C('proofs/'), ', con la táctica por defecto ya puesta. Si aún no tienes el compilador, el «Asistente de instalación» de la vista Compilar comprueba qué falta e instala cada cosa con un botón.'),
+
+    h('h3', { text: 'Cuando la compilación falla' }),
+    P('Cada error de compilación del panel de Problemas trae un botón. Dice «Explicación» si la tabla de mensajes de Rattle recoge ese error: entonces verás la causa y lo que hay que escribir. Si no, «Ayuda» te deja buscar en la tabla con otras palabras o preguntarle a Claude.'),
+
     h('h3', { text: 'Depurar' }),
     P('Rattle guarda en el ejecutable los nombres de las funciones, pero no las líneas ni las variables. El depurador trabaja con eso: marca una función con ', C('F9'), ' o con un clic en el margen, pulsa «Depurar» en el panel inferior y el programa se detendrá al entrar en ella. Verás quién la llamó, los registros y el código máquina, y con «Hasta que vuelva» sigues hasta su vuelta.'),
     P('Necesita la app de escritorio y ', C('gdb'), '. Una función que se integra en quien la llama no aparece en el ejecutable: pon ', C('fuel = 0'), ' en la regla del programa para poder marcarlas todas.'),
@@ -193,6 +199,7 @@ export function initGuide() {
     table(['Tecla', 'Hace'], [
       ['Ctrl+S', 'Guardar'],
       ['Ctrl+P', 'Ir a un archivo'],
+      ['Ctrl+Mayús+F', 'Buscar y reemplazar en todos los archivos'],
       ['F1', 'Todas las órdenes del editor'],
       ['F5', 'Comprobar el crate'],
       ['Ctrl+Espacio', 'Sugerencias según dónde estés'],

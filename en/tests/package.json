@@ -6,7 +6,7 @@
   "type": "module",
   "description": "Tests for Rattle IDE. The dependencies are the libraries the page loads from jsDelivr, served locally here.",
   "scripts": {
-    "test": "node test_paths.mjs && node test_browser.mjs && node test_layout.mjs && node test_csp.mjs && node test_desktop.mjs && node test_debug.mjs"
+    "test": "node test_paths.mjs && node test_browser.mjs && node test_layout.mjs && node test_csp.mjs && node test_desktop.mjs && node test_debug.mjs && node test_workflow.mjs"
   },
   "dependencies": {
     "@xterm/addon-fit": "0.10.0",

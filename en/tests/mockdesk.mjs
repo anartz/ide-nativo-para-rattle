@@ -30,6 +30,7 @@ export const makeInit = (home) => `(() => {
     childProcess: { spawn: (file, args, options) => mkChild('proc', file, args, options), exec: (command, options) => window.__exec(command, options || {}) },
     pty: { spawn: (file, args, options) => mkChild('pty', file, args, options) },
     shell: {},
+    notification: { show: async (options) => { (window.__notes ||= []).push(options.body); } },
   };
   window.__sample = async (input, opts) => {
     window.__lastPrompt = input;
@@ -43,7 +44,7 @@ export const makeInit = (home) => `(() => {
   window.claude = { use: async (name) => (name === 'desktop' ? (window.__noDesktop ? null : desktop) : name === 'downloads' ? { save: async (req) => { window.__saved = { filename: req.filename, size: req.data.length }; return { status: 'saved' }; } } : name === 'sample' ? window.__sample : null) };
 })();`;
 
-export async function attach(page, { binDir }) {
+export async function attach(page, { binDir, home = '', path: searchPath = '' }) {
   const children = new Map();
   await page.exposeFunction('__fs', async (op, args) => {
     try {
@@ -57,7 +58,8 @@ export async function attach(page, { binDir }) {
       }
     } catch (e) { return { __error: `${e.code || 'EIO'}: ${e.message}` }; }
   });
-  const env = { ...process.env, PATH: `${binDir}:${process.env.PATH}`, TERM: 'xterm-256color' };
+  const env = { ...process.env, PATH: searchPath || `${binDir}:${process.env.PATH}`, TERM: 'xterm-256color' };
+  if (home) env.HOME = home;
   await page.exposeFunction('__spawn', (id, kind, file, args, options) => {
     const child = kind === 'pty'
       ? spawn('script', ['-qfc', 'bash --norc --noprofile -i', '/dev/null'], { cwd: options.cwd || undefined, env: { ...env, PS1: 'ide$ ' } })

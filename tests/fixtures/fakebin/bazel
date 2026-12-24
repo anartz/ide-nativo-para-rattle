@@ -14,6 +14,17 @@ if grep -q 'FALLA' demo/src/main.rt 2>/dev/null; then
   echo "ERROR: Build did NOT complete successfully" >&2
   exit 1
 fi
+if grep -q 'LINEAR' demo/src/main.rt 2>/dev/null; then
+  echo "error: a value that can't be dropped is lost here; pass it on, or give its type \`Drop\` by a derive or a bound" >&2
+  echo "  --> demo/src/main.rt:8:5" >&2
+  echo "   |" >&2
+  echo " 8 |     x + x" >&2
+  echo "   |     ^^^^^" >&2
+  echo "note: the value is made at demo/src/main.rt:7:1" >&2
+  echo "" >&2
+  echo "found 1 error" >&2
+  exit 1
+fi
 echo "INFO: Build completed successfully, 3 total actions"
 [ "$1" = run ] && echo "42"
 exit 0

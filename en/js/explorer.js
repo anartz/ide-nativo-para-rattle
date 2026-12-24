@@ -108,6 +108,7 @@ function renderHead() {
   const scroll = h('div', { class: 'pane-scroll' });
   treeRoot = h('ul', { class: 'tree', role: 'tree' });
   scroll.append(treeRoot);
+  scroll.append(h('button', { class: 'btn small ghost new-project', type: 'button', id: 'btn-new-project', title: 'Creates a whole crate: BUILD.bazel, code, specs and proofs', onclick: () => app.newProject?.() }, icon('folderPlus', 15), 'New project'));
   const note = h('div', { class: 'note', id: 'explorer-note' });
   scroll.append(note);
   view.append(scroll);

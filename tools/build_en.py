@@ -175,14 +175,16 @@ def main():
     for path, text in out.items():
         target = os.path.join(EN, path)
         current = open(target, encoding='utf8').read() if os.path.exists(target) else None
-        if current == text:
+        # A script that can be run in the original can be run in the copy too.
+        runnable = os.access(os.path.join(ROOT, path), os.X_OK)
+        if current == text and (not runnable or os.access(target, os.X_OK)):
             continue
         stale.append(path)
         if not check:
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with open(target, 'w', encoding='utf8') as handle:
                 handle.write(text)
-            if path.startswith('tests/fixtures/fakebin/'):
+            if runnable:
                 os.chmod(target, 0o755)
     for path in COPIED:
         source, target = os.path.join(ROOT, path), os.path.join(EN, path)

@@ -1,7 +1,7 @@
 // The "Claude" tab: questions about the open file, with Rattle's guide as context.
 // It uses the viewer's own Claude account; each question is independent.
 import { app } from './app.js';
-import { $, h, clear, icon, setButton } from './ui.js';
+import { $, h, clear, icon, setButton, toast } from './ui.js';
 
 const ERRORS = {
   not_granted: 'You have not allowed this page to ask Claude.',
@@ -134,7 +134,17 @@ function renderPanel() {
   view.append(answerEl);
 }
 
+/** Opens the Claude tab and asks the question. If the assistant is not there, it says so. */
+function askFromElsewhere(text) {
+  app.toggleLayout?.('noRight', false);
+  app.showRight?.('claude');
+  if (!sample) { toast('Claude is not available in this view.', 'bad'); return; }
+  if (questionEl) questionEl.value = text;
+  ask(text);
+}
+
 export function initClaude() {
+  app.askClaude = askFromElsewhere;
   renderUnavailable('Looking for the assistant…');
   Promise.resolve(self.claude?.use?.('sample')).then((fn) => {
     sample = typeof fn === 'function' ? fn : null;

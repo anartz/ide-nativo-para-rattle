@@ -11,6 +11,14 @@ let observer = null;
 
 export const hasTerminal = () => !!term;
 
+/** Types text at the terminal prompt, without pressing Enter. Returns whether there was a terminal. */
+export function typeInTerminal(text) {
+  if (!pty) return false;
+  pty.write(text).catch(() => {});
+  term?.focus();
+  return true;
+}
+
 export function fitTerminal() {
   if (!term || !fit) return;
   try { fit.fit(); } catch { /* the panel is hidden */ }

@@ -188,6 +188,7 @@ function renderOutline() {
 
 export function initRight() {
   renderTabs();
+  app.showRight = showRight;
   showRight(RIGHT_VIEWS.some(([id]) => id === app.views.right) ? app.views.right : 'contracts');
   renderContracts();
   renderOutline();

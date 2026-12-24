@@ -51,6 +51,7 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.3"/>',
   chevron: '<path d="m9.5 6 6 6-6 6"/>',
   plus: '<path d="M12 5.5v13M5.5 12h13"/>',
+  folderPlus: '<path d="M3.5 7A2 2 0 0 1 5.5 5h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/>',
   refresh: '<path d="M19 12a7 7 0 1 1-2.3-5.2"/><path d="M19.5 4.5v4h-4"/>',
   download: '<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/>',
   terminal: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m7.5 10 3 2.5-3 2.5M12.5 15h4"/>',

@@ -16,12 +16,16 @@ Un entorno de desarrollo para [Rattle](https://github.com/anthropics/rattle), el
 - **Sangría automática**: al escribir, las cláusulas entran un nivel y la llave del cuerpo vuelve a su sitio. «Dar formato» (`Mayús+Alt+F`) rehace la sangría del archivo sin partir ni juntar líneas.
 - **Una nota siempre a la vista**, arriba a la derecha, con el consejo que más errores ahorra: sé explícito en lo que quieres demostrar.
 - **Ayudas**: explicaciones al pasar el cursor, una guía resumida de Rattle, fragmentos de código, esquema del archivo y avisos de llaves o cadenas sin cerrar.
+- **Buscar y reemplazar en todos los archivos** (`Ctrl+Mayús+F`), con mayúsculas, palabra completa y expresiones regulares.
+- **«Nuevo proyecto»**: crea un crate entero a partir de una plantilla, con `BUILD.bazel`, un contrato, su definición en `specs/` y su prueba en `proofs/`, con la táctica por defecto ya puesta. También hay una plantilla sin pruebas, en el dialecto Rust.
+- **Errores explicados**: cada error de compilación se cruza con la tabla oficial de mensajes de Rattle y enseña la causa y lo que hay que escribir. La tabla entera se puede consultar con un buscador, y lo que no recoge se le puede preguntar a Claude.
 - **Ejemplos** reales del repositorio de Rattle, listos para abrir.
 - **Claude**: una pestaña para preguntar sobre el archivo abierto, con la guía oficial como contexto.
 
 Instalado como app de escritorio, además:
 
 - Abre y guarda **carpetas del disco**.
+- **Asistente de instalación**: comprueba la máquina y lo que falta (gcc, Bazelisk, rustup, el código de Rattle), instala cada cosa con un botón, lanza `./bootstrap.sh` en segundo plano y avisa con una notificación cuando termina.
 - **Compila** con Bazel, muestra la salida y lleva cada error a su línea. En Windows lanza las órdenes dentro de WSL.
 - Trae una **terminal**.
 - **Depura por funciones** con `gdb`: marcas una función en el margen (o con `F9`), y el programa se detiene al entrar en ella. Enseña quién la llamó, los registros, el código máquina y la salida del programa, y sabe seguir hasta que la función vuelve. No hay paso por líneas ni variables, porque Rattle no las guarda en el ejecutable.
@@ -72,6 +76,10 @@ Módulos de JavaScript sin empaquetar, cargados desde `index.html`.
 | `js/complete.js` | Autocompletado, ayuda de parámetros con contrato e ir a la definición |
 | `js/contracts.js` | Panel de contratos y esquema |
 | `js/explorer.js` | Árbol de archivos, selector de carpetas y búsqueda de archivos |
+| `js/search.js` | Buscar y reemplazar en todos los archivos |
+| `js/project.js` | «Nuevo proyecto»: las plantillas de un crate |
+| `js/explain.js`, `js/errors-table.js` | Errores explicados y la tabla de mensajes de Rattle |
+| `js/setup.js` | Asistente de instalación |
 | `js/desktop.js`, `js/store.js` | Puente con la app de escritorio, rutas de Windows y WSL, espacios de trabajo |
 | `js/build.js`, `js/tools.js` | Detección del crate, órdenes de Bazel y lectura de errores |
 | `js/lsp.js`, `js/terminal.js` | Cliente de `antt lsp` y terminal |
@@ -114,6 +122,7 @@ npm test
 | `test_analyze.mjs` | El analizador sobre todos los `.rt` de una copia de Rattle |
 | `test_format.mjs` | La sangría automática sobre esos mismos `.rt`: cuántas líneas cambiaría |
 | `test_debug.mjs` | El depurador contra un `gdb` de verdad y un programa de ensayo |
+| `test_workflow.mjs` | Buscar y reemplazar, «Nuevo proyecto», errores explicados y asistente de instalación |
 
 La parte del servidor de lenguaje de `test_desktop.mjs` necesita el programa `antt` y una copia del repositorio de Rattle:
 
@@ -124,6 +133,8 @@ ANTT_BIN=…/antt/target/release/antt RATTLE_REPO=…/rattle node test_desktop.m
 `npm test` comprueba además que `en/` está al día. La edición inglesa tiene las mismas pruebas en `en/tests`.
 
 El depurador se prueba con un programa en C compilado sin información de depuración y con los nombres de función que tendría un crate de Rattle (`demo::doble`). Necesita `gdb`, `gcc` y `objcopy`; si faltan, esa parte no corre.
+
+El asistente de instalación se prueba con un `curl` y un `git` de mentira (`tests/fixtures/setupbin`), en una carpeta personal de pruebas: no toca la red ni instala nada en el equipo.
 
 La compilación se prueba con un Bazel de mentira (`tests/fixtures/fakebin/bazel`) que imita la forma de la salida del compilador.
 
@@ -136,6 +147,9 @@ La compilación se prueba con un Bazel de mentira (`tests/fixtures/fakebin/bazel
 - `antt lsp` solo comprueba proyectos con `antt-project.json`. En un crate de Rattle, las specs y las pruebas se comprueban al compilar.
 - El depurador para al entrar en una función, no en una línea, y enseña registros, no variables: los ejecutables de Rattle llevan los nombres de las funciones pero ni tablas de líneas ni de pila. Una función integrada en quien la llama no se puede marcar; con `fuel = 0` en la regla del programa no se integra ninguna.
 - El depurador no está probado con un ejecutable salido del compilador de Rattle, solo con el programa de ensayo. Rattle no documenta la forma exacta de los nombres en el ejecutable, así que las funciones se emparejan por segmentos del nombre.
+- Las plantillas de «Nuevo proyecto» siguen los ejemplos oficiales (`rattle/tests/programs/separate/a` y `rattle/tests/outside`), pero no se han compilado aquí, porque esta máquina no tiene el compilador.
+- Los errores explicados reconocen el texto de los mensajes de la tabla oficial. Las filas que hablan de objetivos sin demostrar se reconocen por el nombre del objetivo, sin haber visto esa parte de la salida del compilador: pueden no saltar. El lector de errores sí está probado con las 286 muestras de salida que trae Rattle en `rattle/tests/errors`.
+- El asistente de instalación no se ha probado en una instalación real de 4 a 6 horas, ni en Windows. Lo que pide contraseña (`sudo apt-get install`) no lo ejecuta: lo escribe en la terminal para que lo lances tú.
 - En el navegador, los `.rt` y `.antt` se descargan con `.txt` añadido.
 
 ## Licencia

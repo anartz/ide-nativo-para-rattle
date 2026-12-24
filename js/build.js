@@ -84,11 +84,17 @@ export function parseDiagnostics(output) {
     const line = lines[k];
     let m = /^(error|warning)(?:\[[^\]]*\])?: (.+)$/.exec(line);
     if (m) {
-      const item = { severity: m[1], message: m[2], file: '', line: 0, col: 0 };
+      const item = { severity: m[1], message: m[2], file: '', line: 0, col: 0, notes: [] };
       for (let j = k + 1; j < Math.min(lines.length, k + 7); j++) {
         const at = /^\s*--> (.+?):(\d+):(\d+)/.exec(lines[j]);
         if (at) { item.file = at[1]; item.line = Number(at[2]); item.col = Number(at[3]); break; }
         if (/^(error|warning)[:[]/.test(lines[j])) break;
+      }
+      // Las notas y ayudas que el compilador añade debajo, hasta el siguiente error.
+      for (let j = k + 1; j < Math.min(lines.length, k + 40); j++) {
+        if (/^(error|warning)[:[]/.test(lines[j]) || /^found \d+ errors?/.test(lines[j])) break;
+        const note = /^(note|help): (.+)$/.exec(lines[j]);
+        if (note && item.notes.length < 4) item.notes.push(note[2]);
       }
       push(item);
       continue;

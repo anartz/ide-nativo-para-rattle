@@ -3,6 +3,7 @@ import { app, persist } from './app.js';
 import { $, h, clear, icon, setButton } from './ui.js';
 import { hasFs, isWindows } from './desktop.js';
 import { startTerminal, fitTerminal, hasTerminal } from './terminal.js';
+import { explanation, hasExplanation, showMessages } from './explain.js';
 
 const BOTTOM_VIEWS = [
   ['problems', 'Problems'],
@@ -16,6 +17,9 @@ const MAX_OUTPUT = 400000;
 
 let outputEl;
 let outputSize = 0;
+let explained = new Set();   // build errors whose explanation is open
+let lastBuild = null;
+const idOf = (p) => `${p.name}|${p.line}|${p.col}|${p.message}`;
 
 export function allProblems() {
   const list = [];
@@ -50,12 +54,26 @@ function renderProblems() {
     pane.append(h('div', { class: 'quiet', text: 'Nothing to report. This is where the syntax slips the editor sees and the errors of the last build show up.' }));
     return;
   }
+  // After each build the explanation of the first error opens by itself.
+  if (lastBuild !== app.problems.build) {
+    lastBuild = app.problems.build;
+    const first = lastBuild.find((p) => p.severity === 'error');
+    explained = new Set(first ? [idOf(first)] : []);
+  }
   for (const p of list.slice(0, 400)) {
     const where = p.name ? `${p.name}${p.line ? `:${p.line}${p.col ? `:${p.col}` : ''}` : ''}` : '';
-    pane.append(h('button', { class: `problem ${p.severity}`, type: 'button', onclick: () => openProblem(p) },
+    const row = h('button', { class: `problem ${p.severity}`, type: 'button', onclick: () => openProblem(p) },
       h('span', { class: 'pi' }, icon(SEVERITY_ICON[p.severity] || 'info', 16)),
       h('span', { class: 'pm', text: p.message }),
-      h('span', { class: 'ps' }, where, h('span', { class: 'psrc', text: SOURCE_LABEL[p.source] || p.source || '' }))));
+      h('span', { class: 'ps' }, where, h('span', { class: 'psrc', text: SOURCE_LABEL[p.source] || p.source || '' })));
+    if (p.source !== 'build') { pane.append(row); continue; }
+    const id = idOf(p);
+    const open = explained.has(id);
+    const known = hasExplanation(p);
+    const why = h('button', { class: `btn small ghost why${known ? ' known' : ''}`, type: 'button', 'aria-expanded': String(open), title: known ? 'Rattle\'s table of messages explains this error' : 'Options for understanding this error',
+      onclick: () => { if (open) explained.delete(id); else explained.add(id); renderProblems(); } }, icon('info', 14), known ? 'Explanation' : 'Help');
+    pane.append(h('div', { class: 'problem-line' }, row, why));
+    if (open) pane.append(explanation(p));
   }
   if (list.length > 400) pane.append(h('div', { class: 'quiet', text: `…and ${list.length - 400} more.` }));
 }
@@ -98,6 +116,8 @@ function renderTools() {
     stop.hidden = !app.run;
     const wipe = h('button', { class: 'btn small ghost', type: 'button', id: 'btn-clear-output', onclick: () => app.output.clear() }, 'Clear');
     tools.append(h('div', { class: 'cmdline' }, input, run, stop, wipe));
+  } else if (view === 'problems') {
+    tools.append(h('button', { class: 'btn small ghost', type: 'button', id: 'btn-messages', title: 'The table of messages of Rattle\'s compiler, with a search box', onclick: () => showMessages() }, icon('list', 14), 'Table of messages'));
   } else if (view === 'terminal' && hasFs()) {
     tools.append(h('button', { class: 'btn small ghost', type: 'button', id: 'btn-new-terminal', onclick: () => openTerminal('shell') }, icon('refresh', 14), 'New terminal'));
     if (isWindows()) tools.append(h('button', { class: 'btn small ghost', type: 'button', id: 'btn-wsl-terminal', title: 'Opens a Linux terminal in the folder', onclick: () => openTerminal('wsl') }, icon('terminal', 14), 'WSL terminal'));
@@ -132,6 +152,7 @@ export function initBottom() {
   };
   app.output.clear();
   app.showBottom = showBottom;
+  app.openTerminal = (kind) => { showBottom('terminal'); if (kind) openTerminal(kind); };
   showBottom(BOTTOM_VIEWS.some(([id]) => id === app.views.bottom) && app.views.bottom !== 'terminal' ? app.views.bottom : 'problems', false);
   renderProblems();
   app.on('problems', renderProblems);

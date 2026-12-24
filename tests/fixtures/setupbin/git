@@ -1,0 +1,17 @@
+#!/bin/bash
+# git de mentira: «clona» un Rattle diminuto cuyo bootstrap tarda dos segundos.
+if [ "$1" != clone ]; then echo "git: unexpected $*" >&2; exit 1; fi
+dir="$3"
+mkdir -p "$dir/rattle" "$dir/antt"
+echo "9.3.1" > "$dir/rattle/.bazelversion"
+cat > "$dir/rattle/bootstrap.sh" <<'SCRIPT'
+#!/bin/bash
+echo "building antt"
+sleep 2
+mkdir -p build
+printf '#!/bin/bash\necho rattle\n' > build/rattle
+chmod +x build/rattle
+echo "the last two builds match"
+SCRIPT
+chmod +x "$dir/rattle/bootstrap.sh"
+echo "Cloning into '$dir'..."

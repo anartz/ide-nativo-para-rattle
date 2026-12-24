@@ -1,0 +1,24 @@
+#!/bin/bash
+# curl de mentira para probar el asistente de instalación: no toca la red.
+out=""; url=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) out="$2"; shift 2 ;;
+    --proto) shift 2 ;;
+    -*) shift ;;
+    *) url="$1"; shift ;;
+  esac
+done
+case "$url" in
+  *bazelisk*)
+    printf '#!/bin/bash\n[ "$1" = run ] && cat\nexit 0\n' > "$out" ;;
+  *rustup*)
+    cat <<'SCRIPT'
+mkdir -p "$HOME/.cargo/bin"
+printf '#!/bin/bash\necho "rustup: $*"\n' > "$HOME/.cargo/bin/rustup"
+chmod +x "$HOME/.cargo/bin/rustup"
+echo "rustup is installed now"
+SCRIPT
+    ;;
+  *) echo "curl: unexpected $url" >&2; exit 22 ;;
+esac
