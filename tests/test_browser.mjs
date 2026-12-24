@@ -170,5 +170,118 @@ check('órdenes del editor en español', /comentario/i.test(label || ''), String
 const mineLabel = await page.evaluate(() => monaco.editor.getEditors()[0].getAction('rattle.save')?.label);
 check('órdenes propias en la paleta', /guardar/.test(mineLabel || ''), String(mineLabel));
 
+// 20. La nota fija del panel de contratos
+check('nota de especificación a la vista', /Sé explícito/.test(await page.textContent('#spec-tip')));
+
+// 21. Colores semánticos: cada clase de nombre con el suyo
+await page.click('.tab >> nth=0');
+await page.waitForTimeout(1800);
+const sem = await page.evaluate(async () => {
+  const { analyzeTokens } = await import('/js/semantic.js');
+  const model = monaco.editor.getEditors()[0].getModel();
+  const src = model.getValue();
+  const { tokens, sc } = analyzeTokens(src);
+  const at = (line) => tokens.filter((t) => sc.where(t.s).line === line).map((t) => `${src.slice(t.s, t.e)}:${t.type}`);
+  const line = model.getLinesContent().findIndex((l) => l.includes('if x < y { y } else { x }')) + 1;
+  monaco.editor.getEditors()[0].revealLineInCenter(line);
+  await new Promise((r) => setTimeout(r, 600));
+  const row = [...document.querySelectorAll('.view-line')].find((el) => el.textContent.replace(/\u00a0/g, ' ').includes('if x < y'));
+  const colors = [...row.querySelectorAll('span span')].filter((el) => el.textContent.trim() === 'x' || el.textContent.trim() === 'y').map((el) => getComputedStyle(el).color);
+  return { call: at(model.getLinesContent().findIndex((l) => l.includes('max(x.score(), y.score())')) + 1), clause: at(line - 2), colors };
+});
+check('parámetros, métodos y llamadas clasificados', sem.call.join(' ') === 'max:functionCall x:parameter score:method y:parameter score:method' && sem.clause.join(' ') === 'x:parameter y:parameter', JSON.stringify(sem.call));
+check('el parámetro se pinta con su color', sem.colors.length === 4 && sem.colors.every((c) => c === 'rgb(230, 183, 208)'), JSON.stringify(sem.colors));
+
+// 22. Autocompletado según el contexto
+const suggestAt = async (find, column, insert = '') => {
+  await page.evaluate(([find, column, insert]) => {
+    const editor = monaco.editor.getEditors()[0]; const model = editor.getModel();
+    const line = model.getLinesContent().findIndex((l) => l.includes(find)) + 1;
+    const col = column === 'end' ? model.getLineMaxColumn(line) : model.getLineContent(line).indexOf(column) + column.length + 1;
+    editor.setPosition({ lineNumber: line, column: col }); editor.revealLineInCenter(line); editor.focus();
+    if (insert) editor.executeEdits('t', [{ range: new monaco.Range(line, col, line, col), text: insert }]);
+    if (insert) { const lines = insert.split('\n'); editor.setPosition({ lineNumber: line + lines.length - 1, column: lines.length > 1 ? lines[lines.length - 1].length + 1 : col + insert.length }); }
+    editor.trigger('t', 'editor.action.triggerSuggest', null);
+  }, [find, column, insert]);
+  await page.waitForSelector('.suggest-widget.visible .monaco-list-row', { timeout: 6000 }).catch(() => {});
+  await page.waitForTimeout(350);
+  const rows = await page.$$eval('.suggest-widget.visible .monaco-list-row', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+  await page.keyboard.press('Escape');
+  if (insert) await page.evaluate(() => monaco.editor.getEditors()[0].trigger('t', 'undo', null));
+  return rows;
+};
+const inSpecs = await suggestAt('ensures { result ≡ specs.larger x y }', 'specs.');
+check('tras specs. ofrece las definiciones de specs/', inSpecs.some((r) => r.startsWith('larger')) && inSpecs.every((r) => !/^fn con contrato/.test(r)), JSON.stringify(inSpecs).slice(0, 160));
+const inClause = await suggestAt('ensures { result ≡ specs.larger x y }', 'ensures { ');
+check('en una cláusula ofrece result y los parámetros', inClause[0].startsWith('result') && inClause.some((r) => r.startsWith('x')) && inClause.some((r) => r.startsWith('specs')) && inClause.every((r) => !r.startsWith('fn ')), JSON.stringify(inClause).slice(0, 200));
+const afterType = await suggestAt('max(x.score(), y.score())', 'end', '\n    Tally::');
+check('tras Tipo:: ofrece sus funciones', afterType.some((r) => r.startsWith('new')) && afterType.some((r) => r.startsWith('count')), JSON.stringify(afterType).slice(0, 200));
+const afterDot = await suggestAt('        self.count', 'self.');
+check('tras self. ofrece campos y métodos', afterDot.filter((r) => r.startsWith('count')).length >= 1 && afterDot.some((r) => /campo de Tally|Tally/.test(r)), JSON.stringify(afterDot).slice(0, 200));
+const inBody = await suggestAt('max(x.score(), y.score())', 'end', '\n    ');
+check('en el código ofrece parámetros y funciones del archivo', inBody.slice(0, 6).some((r) => r.startsWith('x')) && inBody.some((r) => r.startsWith('max')), JSON.stringify(inBody.slice(0, 8)));
+
+// 23. Ayuda de parámetros con el contrato de la función llamada
+await page.evaluate(() => {
+  const editor = monaco.editor.getEditors()[0]; const model = editor.getModel();
+  const line = model.getLinesContent().findIndex((l) => l.includes('max(x.score(), y.score())')) + 1;
+  const col = model.getLineMaxColumn(line);
+  editor.executeEdits('t', [{ range: new monaco.Range(line, col, line, col), text: '\n    max(' }]);
+  editor.setPosition({ lineNumber: line + 1, column: 9 }); editor.focus();
+  editor.trigger('t', 'editor.action.triggerParameterHints', null);
+});
+await page.waitForSelector('.parameter-hints-widget.visible', { timeout: 6000 }).catch(() => {});
+await page.waitForTimeout(400);
+const hints = await page.evaluate(() => document.querySelector('.parameter-hints-widget.visible')?.textContent || '');
+check('ayuda de parámetros enseña la firma y el contrato', hints.includes('fn max(x: u8, y: u8) -> u8') && hints.includes('ensures') && /Promete/.test(hints), hints.replace(/\s+/g, ' ').slice(0, 200));
+await page.keyboard.press('Escape');
+await page.evaluate(() => monaco.editor.getEditors()[0].trigger('t', 'undo', null));
+
+// 24. Ir a la definición
+const def = await page.evaluate(async () => {
+  const editor = monaco.editor.getEditors()[0]; const model = editor.getModel();
+  const line = model.getLinesContent().findIndex((l) => l.includes('max(x.score(), y.score())')) + 1;
+  editor.setPosition({ lineNumber: line, column: model.getLineContent(line).indexOf('max') + 2 }); editor.focus();
+  editor.trigger('t', 'editor.action.revealDefinition', null);
+  await new Promise((r) => setTimeout(r, 900));
+  return model.getLineContent(editor.getPosition().lineNumber);
+});
+check('ir a la definición de una función', def.includes('pub fn max(x: u8, y: u8) -> u8'), def);
+
+// 25. Dar formato rehace la sangría
+const formatted = await page.evaluate(async () => {
+  const editor = monaco.editor.getEditors()[0]; const model = editor.getModel();
+  const original = model.getValue();
+  const lines = original.split('\n');
+  const at = lines.findIndex((l) => l.includes('pub fn max(x: u8, y: u8) -> u8'));
+  const messy = lines.map((l, k) => (k > at && k <= at + 4 ? `      ${l.trim()}` : k === at + 9 ? `\t\t${l.trim()}` : l)).join('\n');
+  model.setValue(messy);
+  await editor.getAction('editor.action.formatDocument').run();
+  await new Promise((r) => setTimeout(r, 500));
+  const after = model.getValue();
+  if (after !== original) model.setValue(original);
+  return { changed: messy !== original, same: after === original, sample: after.split('\n').slice(at, at + 5) };
+});
+check('dar formato devuelve la sangría original', formatted.changed && formatted.same, JSON.stringify(formatted.sample));
+
+// 26. Sangría al escribir: cláusulas dentro, la llave del cuerpo fuera
+await page.click('#btn-new-file');
+await page.fill('#dlg-input', 'mio/src/otro.rt');
+await page.click('#dlg-ok');
+await page.waitForTimeout(600);
+// Con pausas, como escribe una persona: el editor sangra cuando ya ha leído la línea.
+const slowly = async (text) => { await page.keyboard.type(text); await page.waitForTimeout(350); };
+await slowly('pub fn f(x: u8) -> u8');
+await page.keyboard.press('Enter');
+await slowly('ensures { result ≡ x }');
+await page.keyboard.press('Enter');
+await page.waitForTimeout(350);
+await slowly('{');
+await page.keyboard.press('Enter');
+await slowly('x');
+const typed = await page.evaluate(() => monaco.editor.getEditors()[0].getModel().getLinesContent());
+check('al escribir, la cláusula entra y el cuerpo vuelve', JSON.stringify(typed) === JSON.stringify(['pub fn f(x: u8) -> u8', '    ensures { result ≡ x }', '{', '    x', '}']), JSON.stringify(typed));
+await page.screenshot({ path: `${OUT}/shot-assist.png` });
+
 await browser.close(); server.close();
 finish(results, logs);

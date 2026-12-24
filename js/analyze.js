@@ -10,9 +10,10 @@ const ID_START = /[\p{L}_]/u;
 const ID_PART = /[\p{L}\p{N}_]/u;
 const ANTT_DELIMS = new Set([' ', '\t', '\n', '\r', '"', '(', ')', ',', '.', ';', '@', '{', '}', '»', '⦃', '⦄']);
 
-class Scanner {
+export class Scanner {
   constructor(src) {
     this.src = src;
+    this.comments = []; // rangos [inicio, fin) de los comentarios de bloque
     this.i = 0;
     this.buffer = [];
     this.problems = [];
@@ -59,6 +60,7 @@ class Scanner {
           else i++;
         }
         if (depth > 0) this.problem(start, start + 2, 'Comentario `/*` sin cerrar');
+        this.comments.push([start, i]);
         continue;
       }
       break;
@@ -201,6 +203,41 @@ class Scanner {
   }
 }
 
+/**
+ * Parámetros de una función a partir del texto entre sus paréntesis.
+ * Devuelve [{ name, type, ref }], donde `ref` es '', '&' o '&mut'.
+ */
+export function parseParams(text) {
+  const parts = [];
+  let depth = 0, from = 0;
+  for (let k = 0; k < text.length; k++) {
+    const c = text[k];
+    if (c === '(' || c === '[' || c === '{' || c === '<') depth++;
+    else if (c === ')' || c === ']' || c === '}') depth--;
+    else if (c === '>' && text[k - 1] !== '-') depth--;
+    else if (c === ',' && depth === 0) { parts.push(text.slice(from, k)); from = k + 1; }
+  }
+  parts.push(text.slice(from));
+  const out = [];
+  for (const raw of parts) {
+    const part = raw.replace(/\/\/[^\n]*/g, ' ').replace(/#\[[^\]]*\]/g, ' ').trim();
+    if (!part) continue;
+    const self = /^(&\s*(?:'\w+\s+)?(?:pin\s+)?(mut\s+)?|mut\s+)?self\b/.exec(part);
+    if (self) {
+      out.push({ name: 'self', type: part, ref: !part.startsWith('&') ? '' : self[2] ? '&mut' : '&', self: true });
+      continue;
+    }
+    const colon = part.indexOf(':');
+    if (colon < 0) continue;
+    const type = part.slice(colon + 1).trim().replace(/\s+/g, ' ');
+    const ref = /^&\s*(?:'\w+\s+)?(?:pin\s+)?mut\b/.test(type) ? '&mut' : type.startsWith('&') ? '&' : '';
+    for (const m of part.slice(0, colon).matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
+      if (m[0] !== 'mut' && m[0] !== 'ref' && m[0] !== '_') out.push({ name: m[0], type, ref });
+    }
+  }
+  return out;
+}
+
 function firstWord(text) {
   const m = /[\p{L}_][\p{L}\p{N}_]*/u.exec(text);
   return m ? m[0] : '';
@@ -288,7 +325,7 @@ export function analyze(src) {
       return;
     }
     const body = sc.raw(sc.peek().s);
-    into?.push({ kind: word.v, name, star, text: body.text, line: line(word.s) });
+    into?.push({ kind: word.v, name, star, text: body.text, line: line(word.s), start: body.start, end: body.end });
     if (!body.text) sc.problem(word.s, body.end, `La cláusula \`${word.v}\` está vacía`, 'warning');
   }
 
@@ -342,9 +379,11 @@ export function analyze(src) {
     sc.take();
     if (sc.is('<')) skipAngles();
     let headerEnd = nameTok.e;
+    const paramsStart = sc.is('(') ? sc.peek().s : -1;
     if (sc.is('(')) headerEnd = skipGroup();
     const info = {
-      name: nameTok.v,
+      name: nameTok.v, col: sc.where(nameTok.s).col, start, end: nameTok.e, body: null,
+      params: paramsStart < 0 ? [] : parseParams(src.slice(paramsStart + 1, Math.max(paramsStart + 1, headerEnd - 1))),
       qual: container?.name ? `${container.name}::${nameTok.v}` : nameTok.v,
       line: line(nameTok.s), endLine: line(nameTok.s), startLine: line(start),
       vis: mods.vis, async: !!mods.async, unsafeFn: !!mods.unsafe, asm: !!mods.asm, constFn: !!mods.const,
@@ -358,10 +397,12 @@ export function analyze(src) {
     for (;;) {
       const t = sc.peek();
       if (!t || t.v === '}') break;
-      if (t.v === ';') { sc.take(); info.endLine = line(t.s); break; }
+      if (t.v === ';') { sc.take(); info.endLine = line(t.s); info.end = t.e; break; }
       if (t.v === '{') {
         const end = block(info);
         info.hasBody = true;
+        info.body = [t.s, end];
+        info.end = end;
         info.endLine = line(Math.max(0, end - 1));
         break;
       }
@@ -377,7 +418,7 @@ export function analyze(src) {
         sc.take();
         if (sc.is('{')) {
           const body = sc.raw(sc.peek().s);
-          info.clauses.push({ kind: 'ghost', name: ghostName, star: false, text: body.text, line: line(t.s) });
+          info.clauses.push({ kind: 'ghost', name: ghostName, star: false, text: body.text, line: line(t.s), start: body.start, end: body.end });
         }
         continue;
       }
@@ -395,7 +436,7 @@ export function analyze(src) {
     sc.take();
     const nameTok = sc.take();
     if (!nameTok || nameTok.t !== 'id') return;
-    const type = { kind: 'struct', name: nameTok.v, line: line(nameTok.s), invariants: [], model: false, attrs: attrs.map((a) => a.text) };
+    const type = { kind: 'struct', name: nameTok.v, line: line(nameTok.s), col: sc.where(nameTok.s).col, invariants: [], fields: [], model: false, attrs: attrs.map((a) => a.text) };
     out.types.push(type);
     const sym = symbol('struct', nameTok.v, nameTok.s, depth);
     if (sc.is('<')) skipAngles();
@@ -406,7 +447,7 @@ export function analyze(src) {
       if (t.v === '(') { skipGroup(); continue; }
       if (t.v === '{') {
         sc.take();
-        let depthIn = 1;
+        let depthIn = 1, before = '{';
         while (depthIn > 0) {
           const f = sc.peek();
           if (!f) break;
@@ -415,9 +456,15 @@ export function analyze(src) {
             const ghostName = sc.take().v;
             sc.take();
             const body = sc.raw(sc.peek().s);
-            type.invariants.push({ name: ghostName, text: body.text, line: line(f.s) });
+            type.invariants.push({ name: ghostName, text: body.text, line: line(f.s), start: body.start, end: body.end });
+            before = '}';
             continue;
           }
+          // Un campo: `nombre: Tipo` al principio del cuerpo, tras una coma o tras `pub`.
+          if (depthIn === 1 && f.t === 'id' && sc.is(':', 1) && ['{', ',', 'pub', ')', ']', 'pin'].includes(before)) {
+            type.fields.push({ name: f.v, line: line(f.s), col: sc.where(f.s).col });
+          }
+          before = f.v;
           sc.take();
           if (f.v === '{') depthIn++;
           else if (f.v === '}') depthIn--;
@@ -525,17 +572,31 @@ export function analyze(src) {
         sc.take();
         const nameTok = sc.take();
         if (nameTok?.t === 'id') {
-          out.types.push({ kind: 'enum', name: nameTok.v, line: line(nameTok.s), invariants: [], model: false, attrs: attrs.map((a) => a.text) });
+          const type = { kind: 'enum', name: nameTok.v, line: line(nameTok.s), col: sc.where(nameTok.s).col, invariants: [], variants: [], model: false, attrs: attrs.map((a) => a.text) };
+          out.types.push(type);
           const sym = symbol('enum', nameTok.v, nameTok.s, depth);
           while (sc.peek() && !sc.is('{') && !sc.is(';') && !sc.is('}')) sc.take();
-          if (sc.is('{')) sym.endLine = line(block(null) - 1);
+          if (sc.is('{')) {
+            // Variantes: un nombre al principio del cuerpo, tras una coma o tras un atributo.
+            sc.take();
+            let depthIn = 1, before = '{';
+            while (depthIn > 0) {
+              const v = sc.take();
+              if (!v) break;
+              if (depthIn === 1 && v.t === 'id' && /^[A-Z]/.test(v.v) && ['{', ',', ']'].includes(before)) type.variants.push({ name: v.v, line: line(v.s), col: sc.where(v.s).col });
+              if (OPEN[v.v]) depthIn++;
+              else if (CLOSE[v.v]) depthIn--;
+              before = v.v;
+              sym.endLine = line(v.s);
+            }
+          }
         }
       } else if (k.v === 'trait') {
         sc.take();
         const nameTok = sc.take();
         if (nameTok?.t === 'id') {
           const inner = { kind: 'trait', name: nameTok.v };
-          out.types.push({ kind: 'trait', name: nameTok.v, line: line(nameTok.s), invariants: [], model: false, attrs: attrs.map((a) => a.text), container: inner });
+          out.types.push({ kind: 'trait', name: nameTok.v, line: line(nameTok.s), col: sc.where(nameTok.s).col, invariants: [], model: false, attrs: attrs.map((a) => a.text), container: inner });
           const sym = symbol('trait', nameTok.v, nameTok.s, depth);
           while (sc.peek() && !sc.is('{') && !sc.is(';') && !sc.is('}')) sc.take();
           if (sc.is('{')) { sc.take(); items(inner, depth + 1); const close = sc.take(); if (close) sym.endLine = line(close.s); }

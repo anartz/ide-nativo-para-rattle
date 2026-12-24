@@ -181,12 +181,20 @@ export function initGuide() {
     ]),
     P('Rattle solo compila en Linux x86-64. En Windows, el IDE lanza las órdenes dentro de WSL.'),
 
+    h('h3', { text: 'Ayudas al escribir' }),
+    P('El editor sugiere según dónde estés: tras ', C('specs.'), ' ofrece las definiciones de tu carpeta specs/; dentro de una cláusula, ', C('result'), ' y los parámetros; tras ', C('Tipo::'), ' o un punto, sus funciones y campos. Al abrir el paréntesis de una llamada verás la firma de la función y su contrato: lo que tendrás que demostrar.'),
+    P('Cada nombre lleva un color según lo que es: los parámetros en rosa, los campos en azul, los métodos y las llamadas en verde claro, y las variantes y constantes en ámbar. Una variable ', C('mut'), ' va subrayada. Es una lectura del texto, sin compilador: donde duda, no colorea.'),
+
     h('h3', { text: 'Atajos del IDE' }),
     table(['Tecla', 'Hace'], [
       ['Ctrl+S', 'Guardar'],
       ['Ctrl+P', 'Ir a un archivo'],
       ['F1', 'Todas las órdenes del editor'],
       ['F5', 'Comprobar el crate'],
+      ['Ctrl+Espacio', 'Sugerencias según dónde estés'],
+      ['Ctrl+Mayús+Espacio', 'Parámetros y contrato de la función que llamas'],
+      ['F12', 'Ir a la definición'],
+      ['Mayús+Alt+F', 'Rehacer la sangría del archivo'],
       ['Ctrl+Mayús+O', 'Ir a una función del archivo'],
       ['Ctrl+B / Ctrl+J', 'Mostrar u ocultar los paneles'],
       ['\\', 'Símbolos de AnTT'],

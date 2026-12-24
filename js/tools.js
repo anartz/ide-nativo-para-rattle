@@ -216,6 +216,7 @@ function renderSettings() {
     app.editor?.updateOptions({
       fontSize: s.fontSize, lineHeight: Math.round(s.fontSize * 1.58),
       minimap: { enabled: s.minimap }, wordWrap: s.wordWrap ? 'on' : 'off',
+      'semanticHighlighting.enabled': s.semantic !== false,
     });
     app.renderMarks?.();
     app.emit('settings');
@@ -235,6 +236,7 @@ function renderSettings() {
     check('set-wrap', 'Ajustar las líneas largas', 'wordWrap'),
     check('set-minimap', 'Mostrar el minimapa', 'minimap'),
     check('set-marks', 'Marcar cada función en el margen según lo que promete', 'gutterMarks'),
+    check('set-semantic', 'Dar un color a cada clase de nombre: parámetros, variables, campos, llamadas', 'semantic'),
   );
   const antt = h('input', { type: 'text', id: 'set-antt', value: s.anttPath, spellcheck: 'false', autocomplete: 'off' });
   antt.addEventListener('change', () => { s.anttPath = antt.value.trim() || 'antt'; apply(); });

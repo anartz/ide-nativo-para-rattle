@@ -25,6 +25,7 @@ export const app = {
     minimap: false,
     wordWrap: false,
     gutterMarks: true,
+    semantic: true,
     distro: '',
     anttPath: 'antt',
     lsp: true,

@@ -181,12 +181,20 @@ export function initGuide() {
     ]),
     P('Rattle only builds on x86-64 Linux. On Windows, the IDE runs the commands inside WSL.'),
 
+    h('h3', { text: 'Editing aids' }),
+    P('The editor suggests according to where you are: after ', C('specs.'), ' it offers the definitions in your specs/ folder; inside a clause, ', C('result'), ' and the parameters; after ', C('Tipo::'), ' or a dot, its functions and fields. When you open the parenthesis of a call you see the function\'s signature and its contract: what you will have to prove.'),
+    P('Each name is colored by what it is: parameters in pink, fields in blue, methods and calls in light green, and variants and constants in amber. A ', C('mut'), ' variable is underlined. This is a reading of the text, with no compiler behind it: where it is unsure, it applies no color.'),
+
     h('h3', { text: 'IDE shortcuts' }),
     table(['Key', 'Does'], [
       ['Ctrl+S', 'Save'],
       ['Ctrl+P', 'Go to file'],
       ['F1', 'All editor commands'],
       ['F5', 'Check the crate'],
+      ['Ctrl+Space', 'Suggestions for where you are'],
+      ['Ctrl+Shift+Space', 'Parameters and contract of the function you are calling'],
+      ['F12', 'Go to definition'],
+      ['Shift+Alt+F', 'Redo the file\'s indentation'],
       ['Ctrl+Shift+O', 'Go to a function in the file'],
       ['Ctrl+B / Ctrl+J', 'Show or hide the panels'],
       ['\\', 'AnTT symbols'],

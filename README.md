@@ -11,6 +11,10 @@ Un entorno de desarrollo para [Rattle](https://github.com/anthropics/rattle), el
 - **Editor** con resaltado de Rattle (`.rt`) y AnTT (`.antt`). Los contratos (`requires`, `ensures`, `ghost`…) van destacados y lo que hay entre sus llaves se colorea como AnTT.
 - **Símbolos**: escribe `\equiv` y sale `≡`; `\to` da `→`, `\lam` da `λ`. También hay una barra de símbolos.
 - **Panel de contratos**: una tesela por función según lo que promete: total, con contrato, con `unsafe` o sin contrato. Al mover el cursor muestra las cláusulas de la función y qué significa cada una.
+- **Autocompletado según dónde estés**: tras `specs.` ofrece las definiciones de tu carpeta `specs/`; dentro de una cláusula, `result` y los parámetros; tras `Tipo::` o un punto, funciones, variantes, campos y métodos. Al abrir el paréntesis de una llamada enseña la firma de la función y su contrato, que es lo que tendrás que demostrar. `F12` lleva a la definición.
+- **Un color por clase de nombre**: parámetros, variables, campos, métodos, llamadas, tipos y variantes se distinguen a la vista. Una variable `mut` va subrayada.
+- **Sangría automática**: al escribir, las cláusulas entran un nivel y la llave del cuerpo vuelve a su sitio. «Dar formato» (`Mayús+Alt+F`) rehace la sangría del archivo sin partir ni juntar líneas.
+- **Una nota siempre a la vista**, arriba a la derecha, con el consejo que más errores ahorra: sé explícito en lo que quieres demostrar.
 - **Ayudas**: explicaciones al pasar el cursor, una guía resumida de Rattle, fragmentos de código, esquema del archivo y avisos de llaves o cadenas sin cerrar.
 - **Ejemplos** reales del repositorio de Rattle, listos para abrir.
 - **Claude**: una pestaña para preguntar sobre el archivo abierto, con la guía oficial como contexto.
@@ -62,6 +66,9 @@ Módulos de JavaScript sin empaquetar, cargados desde `index.html`.
 | `js/main.js` | Arranque, editor, pestañas, guardado, atajos y disposición |
 | `js/analyze.js` | Lectura de un `.rt`: funciones, cláusulas, tipos y fallos de escritura |
 | `js/lang-rattle.js`, `js/lang-antt.js` | Resaltado, símbolos, ayudas y fragmentos |
+| `js/tokens.js`, `js/semantic.js` | Lista de tokens y color de cada nombre según lo que es |
+| `js/format.js` | Sangría de un `.rt` |
+| `js/complete.js` | Autocompletado, ayuda de parámetros con contrato e ir a la definición |
 | `js/contracts.js` | Panel de contratos y esquema |
 | `js/explorer.js` | Árbol de archivos, selector de carpetas y búsqueda de archivos |
 | `js/desktop.js`, `js/store.js` | Puente con la app de escritorio, rutas de Windows y WSL, espacios de trabajo |
@@ -103,6 +110,7 @@ npm test
 | `test_csp.mjs` | La página bajo una política de contenido estricta y en un marco aislado |
 | `test_desktop.mjs` | El modo app contra una simulación de `desktop` con archivos y procesos reales |
 | `test_analyze.mjs` | El analizador sobre todos los `.rt` de una copia de Rattle |
+| `test_format.mjs` | La sangría automática sobre esos mismos `.rt`: cuántas líneas cambiaría |
 
 La parte del servidor de lenguaje de `test_desktop.mjs` necesita el programa `antt` y una copia del repositorio de Rattle:
 
@@ -118,7 +126,8 @@ La compilación se prueba con un Bazel de mentira (`tests/fixtures/fakebin/bazel
 
 - El modo app está probado contra una simulación, no en una instalación real de Windows.
 - El panel de contratos lee el texto del archivo. No demuestra nada: las pruebas las comprueba la compilación.
-- Los archivos `.rt` no tienen servidor de lenguaje, porque Rattle no trae ninguno.
+- Los archivos `.rt` no tienen servidor de lenguaje, porque Rattle no trae ninguno. Por eso el autocompletado, los colores y la sangría leen el texto y no conocen el tipo de cada expresión: tras un punto se ofrecen los campos y métodos de todo el espacio de trabajo.
+- La sangría automática coincide con el estilo del propio código de Rattle en el 99,88 % de sus 1,3 millones de líneas. El resto son continuaciones de expresiones largas, que el formateador oficial decide por anchura de línea.
 - `antt lsp` solo comprueba proyectos con `antt-project.json`. En un crate de Rattle, las specs y las pruebas se comprueban al compilar.
 - En el navegador, los `.rt` y `.antt` se descargan con `.txt` añadido.
 

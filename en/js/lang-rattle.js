@@ -1,5 +1,7 @@
 // Rattle for Monaco: highlighting, bracket pairs, hover help, snippets and symbols.
 import { analyze } from './analyze.js';
+import { LEGEND, semanticData } from './semantic.js';
+import { reindent } from './format.js';
 
 /** The AnTT symbols most common in Rattle contracts, with their backslash shortcuts. */
 export const SYMBOLS = [
@@ -188,10 +190,13 @@ export const rattleConfig = {
   onEnterRules: [
     { beforeText: /^\s*\/\/\/.*$/, action: { indentAction: 0, appendText: '/// ' } },
     { beforeText: /^\s*\/\/!.*$/, action: { indentAction: 0, appendText: '//! ' } },
+    // After a signature with no body, the clauses go one level in.
+    { beforeText: /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:(?:const|async|unsafe|asm|extern(?:\s+"[^"]*")?)\s+)*fn\s+\w+[^{;]*[^{;\s]\s*$/, action: { indentAction: 1 } },
   ],
   indentationRules: {
-    increaseIndentPattern: /^.*\{[^}"']*$|^.*\([^)"']*$/,
-    decreaseIndentPattern: /^\s*[})\]].*$/,
+    increaseIndentPattern: /^.*\{[^}"']*$|^.*\([^)"']*$|^.*\[[^\]"']*$/,
+    // A closer, or the lone brace that opens the body after the clauses, goes back one level.
+    decreaseIndentPattern: /^\s*[})\]].*$|^\s*\{\s*$/,
   },
   folding: { markers: { start: /^\s*\/\/\s*#?region\b/, end: /^\s*\/\/\s*#?endregion\b/ } },
 };
@@ -305,41 +310,62 @@ export function hoverAt(monaco, model, position, docs = DOCS) {
 
 const SYMBOL_KINDS = { fn: 'Function', struct: 'Struct', enum: 'Enum', trait: 'Interface', impl: 'Class', mod: 'Module', const: 'Constant', static: 'Variable', type: 'TypeParameter', macro: 'Function' };
 
+/** Snippets and keywords: what is offered while writing code when no more specific context applies. */
+export function baseCompletions(monaco, model, position) {
+  const word = model.getWordUntilPosition(position);
+  const range = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: word.startColumn, endColumn: word.endColumn };
+  const lineBefore = model.getLineContent(position.lineNumber).slice(0, word.startColumn - 1);
+  const hashAt = /#!?\[?$/.exec(lineBefore);
+  const suggestions = SNIPPETS.map(([label, detail, body], order) => {
+    const isAttr = label.startsWith('#');
+    return {
+      label: { label, description: detail },
+      kind: monaco.languages.CompletionItemKind.Snippet,
+      insertText: body,
+      insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+      filterText: label,
+      sortText: `d${String(order).padStart(2, '0')}`,
+      range: isAttr && hashAt ? { ...range, startColumn: word.startColumn - hashAt[0].length } : range,
+    };
+  });
+  for (const kw of [...KEYWORDS.slice(0, 38), 'unsafe', 'requires', 'ensures', 'ghost']) {
+    suggestions.push({ label: kw, kind: monaco.languages.CompletionItemKind.Keyword, insertText: kw, sortText: `e${kw}`, range });
+  }
+  return suggestions;
+}
+
 export function registerRattle(monaco) {
   monaco.languages.register({ id: 'rattle', extensions: ['.rt'], aliases: ['Rattle', 'rattle'] });
   monaco.languages.setLanguageConfiguration('rattle', rattleConfig);
   monaco.languages.setMonarchTokensProvider('rattle', rattleMonarch);
 
-  monaco.languages.registerCompletionItemProvider('rattle', {
-    triggerCharacters: ['\\'],
-    provideCompletionItems(model, position) {
-      const symbols = symbolCompletions(monaco, model, position);
-      if (symbols) return symbols;
-      const word = model.getWordUntilPosition(position);
-      const range = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: word.startColumn, endColumn: word.endColumn };
-      const lineBefore = model.getLineContent(position.lineNumber).slice(0, word.startColumn - 1);
-      const hashAt = /#!?\[?$/.exec(lineBefore);
-      const suggestions = SNIPPETS.map(([label, detail, body], order) => {
-        const isAttr = label.startsWith('#');
-        return {
-          label: { label, description: detail },
-          kind: monaco.languages.CompletionItemKind.Snippet,
-          insertText: body,
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          filterText: label,
-          sortText: `0${String(order).padStart(2, '0')}`,
-          range: isAttr && hashAt ? { ...range, startColumn: word.startColumn - hashAt[0].length } : range,
-        };
-      });
-      for (const kw of [...KEYWORDS.slice(0, 38), 'unsafe', 'requires', 'ensures', 'ghost']) {
-        suggestions.push({ label: kw, kind: monaco.languages.CompletionItemKind.Keyword, insertText: kw, sortText: `1${kw}`, range });
-      }
-      return { suggestions };
-    },
-  });
-
   monaco.languages.registerHoverProvider('rattle', {
     provideHover: (model, position) => hoverAt(monaco, model, position),
+  });
+
+  // Semantic colors: parameters, variables, fields, methods, calls and kinds of types.
+  monaco.languages.registerDocumentSemanticTokensProvider('rattle', {
+    getLegend: () => LEGEND,
+    provideDocumentSemanticTokens: (model) => ({ data: semanticData(model.getValue()) }),
+    releaseDocumentSemanticTokens() {},
+  });
+
+  // "Format Document" redoes the indentation; it neither splits nor joins lines.
+  monaco.languages.registerDocumentFormattingEditProvider('rattle', {
+    displayName: 'Rattle IDE',
+    provideDocumentFormattingEdits(model, options) {
+      const before = model.getValue();
+      const after = reindent(before, options.tabSize || 4);
+      if (after === before) return [];
+      const a = before.split('\n'), b = after.split('\n');
+      const edits = [];
+      for (let k = 0; k < a.length; k++) {
+        if (a[k] === b[k]) continue;
+        const oldLead = /^[ \t]*/.exec(a[k])[0].length, newLead = /^[ \t]*/.exec(b[k])[0];
+        edits.push({ range: new monaco.Range(k + 1, 1, k + 1, oldLead + 1), text: newLead });
+      }
+      return edits;
+    },
   });
 
   monaco.languages.registerDocumentSymbolProvider('rattle', {

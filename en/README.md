@@ -11,6 +11,10 @@ A development environment for [Rattle](https://github.com/anthropics/rattle), th
 - **Editor** with highlighting for Rattle (`.rt`) and AnTT (`.antt`). Contracts (`requires`, `ensures`, `ghost`…) stand out, and what sits between their braces is colored as AnTT.
 - **Symbols**: type `\equiv` and you get `≡`; `\to` gives `→`, `\lam` gives `λ`. There is also a symbol bar.
 - **Contracts panel**: one tile per function, by what it promises: total, with contract, with `unsafe`, or no contract. As you move the cursor it shows the clauses of the function and what each one means.
+- **Completion that knows where you are**: after `specs.` it offers the definitions in your `specs/` folder; inside a clause, `result` and the parameters; after `Type::` or a dot, functions, variants, fields and methods. When you open the parenthesis of a call it shows the function's signature and its contract, which is what you will have to prove. `F12` goes to the definition.
+- **One color per kind of name**: parameters, variables, fields, methods, calls, types and variants are told apart at a glance. A `mut` variable is underlined.
+- **Automatic indentation**: as you type, clauses go one level in and the body's brace returns to its place. "Format Document" (`Shift+Alt+F`) redoes the file's indentation without splitting or joining lines.
+- **A note that is always in view**, at the top right, with the advice that saves the most mistakes: be explicit about what you want to prove.
 - **Help**: hover explanations, a condensed guide to Rattle, code snippets, an outline of the file, and warnings about unclosed braces or strings.
 - **Examples** taken from Rattle's repository, ready to open.
 - **Claude**: a tab for asking about the open file, with the official guide as context.
@@ -62,6 +66,9 @@ Unbundled JavaScript modules, loaded from `index.html`.
 | `js/main.js` | Startup, editor, tabs, saving, shortcuts and layout |
 | `js/analyze.js` | Reading a `.rt` file: functions, clauses, types and syntax slips |
 | `js/lang-rattle.js`, `js/lang-antt.js` | Highlighting, symbols, hover help and snippets |
+| `js/tokens.js`, `js/semantic.js` | Token list, and the color of each name by what it is |
+| `js/format.js` | Indentation of a `.rt` file |
+| `js/complete.js` | Completion, parameter help with the contract, and go to definition |
 | `js/contracts.js` | Contracts panel and outline |
 | `js/explorer.js` | File tree, folder picker and file search |
 | `js/desktop.js`, `js/store.js` | Bridge to the desktop app, Windows and WSL paths, workspaces |
@@ -103,6 +110,7 @@ npm test
 | `test_csp.mjs` | The page under a strict content policy and in a sandboxed frame |
 | `test_desktop.mjs` | Desktop-app mode against a simulation of `desktop` with real files and processes |
 | `test_analyze.mjs` | The analyzer over every `.rt` file in a checkout of Rattle |
+| `test_format.mjs` | Automatic indentation over those same `.rt` files: how many lines it would change |
 
 The language-server part of `test_desktop.mjs` needs the `antt` program and a checkout of Rattle's repository:
 
@@ -116,7 +124,8 @@ Building is tested with a fake Bazel (`tests/fixtures/fakebin/bazel`) that imita
 
 - Desktop-app mode is tested against a simulation, not on a real Windows install.
 - The contracts panel reads the text of the file. It proves nothing: the build checks the proofs.
-- `.rt` files have no language server, because Rattle does not ship one.
+- `.rt` files have no language server, because Rattle does not ship one. That is why completion, colors and indentation read the text and do not know the type of each expression: after a dot, the fields and methods of the whole workspace are offered.
+- Automatic indentation agrees with the style of Rattle's own code on 99.88% of its 1.3 million lines. The rest are continuations of long expressions, which the official formatter decides by line width.
 - `antt lsp` only checks projects that have an `antt-project.json`. In a Rattle crate, specs and proofs are checked at build time.
 - In the browser, `.rt` and `.antt` files download with `.txt` appended.
 

@@ -14,6 +14,7 @@ import { initTools } from './tools.js';
 import { initGuide } from './guide.js';
 import { initClaude } from './claude.js';
 import { initLsp } from './lsp.js';
+import { initComplete } from './complete.js';
 
 const MONACO = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min';
 const DOWNLOADABLE = new Set(['txt', 'json', 'md', 'csv', 'html', 'svg']);
@@ -68,7 +69,9 @@ function setupEditor(monaco) {
     bracketPairColorization: { enabled: true },
     guides: { bracketPairs: 'active', indentation: true },
     stickyScroll: { enabled: true },
-    'semanticHighlighting.enabled': true,
+    'semanticHighlighting.enabled': app.settings.semantic !== false,
+    autoIndent: 'full',
+    formatOnPaste: false,
     // Los contratos se escriben con ≡, ×, → y λ: no son caracteres sospechosos.
     unicodeHighlight: { ambiguousCharacters: false, invisibleCharacters: false, nonBasicASCII: false },
     scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, useShadows: false },
@@ -420,6 +423,10 @@ async function openUri(resource, line, col) {
   if (app.store?.kind === 'disk' && resource.scheme === 'file') {
     const rel = app.relativeFromUri?.(resource);
     if (rel != null) { await openPath(rel, { line, col }); return true; }
+  }
+  if (app.store?.kind === 'memory' && resource.scheme === 'inmemory') {
+    const rel = decodeURIComponent(resource.path).replace(/^\//, '');
+    if (app.store.files.has(rel)) { await openPath(rel, { line, col }); return true; }
   }
   return false;
 }
@@ -773,6 +780,7 @@ async function start(hot) {
   }
   setupEditor(monaco);
   initLsp();
+  initComplete();
   await setStore(app.examples);
 
   self.claude?.hot?.snapshot?.(() => ({ state: snapshot() }));
